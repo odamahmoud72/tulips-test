@@ -658,7 +658,11 @@ function layout() {
             panelEl2.style.bottom = 'auto';
             panelEl2.style.height = Math.round(SH * 0.11) + 'px';
         }
-        if (dedEl) { dedEl.style.top = (dedTopCss - 34) + 'px'; dedEl.style.bottom = 'auto'; }
+        if (dedEl) {
+            var pTop = panelEl2 ? Math.round(panelEl2.offsetTop) : Math.round(SH * 0.53);
+            dedEl.style.top = 'auto';
+            dedEl.style.bottom = Math.round(SH - pTop + 10) + 'px';
+        }
     } else {
         var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
         if (dedEl) dedEl.style.bottom = Math.round(SH - bandBottom() + 172) + 'px';
@@ -950,7 +954,9 @@ if (panelEl && window.MutationObserver) {
     new MutationObserver(function () {
         // the panel slides and folds, so its resting box is only known a few frames later:
         // re-seat on each of these, not once at the class change
-        [0, 60, 140, 260, 420, 700].forEach(function (d) { setTimeout(reclampChars, d); });
+        [0, 60, 140, 260, 420, 700].forEach(function (d) {
+            setTimeout(function () { layout(); reclampChars(); }, d);
+        });
     }).observe(panelEl, { attributes: true, attributeFilter: ['class', 'style'] });
 }
 if (window.visualViewport) {
@@ -1032,6 +1038,7 @@ function startSequence() {
 
 function resetAll() {
     seqReset();
+    storyClearTimers();
     var i;
     S.wrap = 0; S.baby = 0; S.leaves = 0; S.bloom = 0; S.wilt = 0; S.grow = 0;
     for (i = 0; i < S.stems.length; i++) S.stems[i] = 0;
@@ -2315,7 +2322,14 @@ function bubbleFits(x, y, w, h, other) {
 // Every story step goes through at(). Nothing moves on while a line is still being read.
 var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0 };
 var STORY_TIMERS = [];
-function storyLater(ms, fn) { var t = setTimeout(fn, ms); STORY_TIMERS.push(t); return t; }
+function storyLater(a, b) {
+    var ms = (typeof a === 'number') ? a : b;
+    var fn = (typeof a === 'function') ? a : b;
+    if (typeof fn !== 'function') return 0;
+    var t = setTimeout(fn, Math.max(0, ms || 0));
+    STORY_TIMERS.push(t);
+    return t;
+}
 function storyClearTimers() {
     for (var i = 0; i < STORY_TIMERS.length; i++) clearTimeout(STORY_TIMERS[i]);
     STORY_TIMERS.length = 0;
@@ -2326,7 +2340,6 @@ function seqReset() {
     resetStoryClock();
     SEQ.q.length = 0;
     SEQ.speechUntil = 0;
-    storyClearTimers();
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
 }
 /* ---- the story clock ------------------------------------------------------------
@@ -2443,7 +2456,7 @@ function followHead(el, gen) {
     var tick = function () {
         if (gen !== BUB_GEN) return;
         // if the speaker is not on screen, their bubble must not hang there alone
-        var op = el.style.opacity === '' ? 1 : parseFloat(el.style.opacity);
+        var op = parseFloat(getComputedStyle(el).opacity);
         if (!(op > 0.05)) { bubbleEl.style.opacity = '0'; BUB_RAF = requestAnimationFrame(tick); return; }
         bubbleEl.style.opacity = '1';
         var seat = bubbleSeat(el);
@@ -2458,6 +2471,13 @@ function followHead(el, gen) {
 /* the one way the story speaks: who is 'her' or 'him' */
 function showBubble(who, text) {
     var el = (who === 'him') ? palEl : guideEl;
+    if (!speakerOn(el)) {
+        // nobody to speak it: the line still holds the clock, but no bubble hangs in the air
+        BUB_GEN++;
+        stopBubbleFollow();
+        bubbleEl.style.opacity = '0';
+        return holdFor(text);
+    }
     BUB_GEN++;
     var gen = BUB_GEN;
     bubbleEl.classList.add('anch');
@@ -2475,6 +2495,13 @@ function showBubble(who, text) {
     bubbleEl.style.opacity = '1';
     followHead(el, gen);
     return holdFor(text);
+}
+function speakerOn(el) {
+    var op = parseFloat(getComputedStyle(el).opacity);
+    var r = el.getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    return op > 0.05 && r.width > 4 && r.height > 4 &&
+        r.right > 0 && r.left < vw && r.bottom > 0 && r.top < vh;
 }
 function sayRight(text) { return showBubble('him', text); }
 function say(text) { return showBubble('her', text); }
@@ -2585,6 +2612,7 @@ later(10800, function () {
 
 startEl.addEventListener('click', function () {
     seqReset();
+    storyClearTimers();
     storyOver = true;
     AUD.unlock();
     AUD.click();
