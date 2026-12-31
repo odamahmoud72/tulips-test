@@ -2287,6 +2287,13 @@ function place(el, x, y, dur, ease) {
     var ty = y;
     if (el && (el === guideEl || el === palEl)) {
         ty = clampCharY(y, el);
+        // THE CLOSING LINES ARE NEVER UNDER A BODY: while they are on screen and this one
+        // is not deliberately slipping behind them, its feet stay above the first line.
+        // This holds whatever step is running, at any stage height.
+        if (wordsEl.classList.contains('is-in') && !el.classList.contains('under')) {
+            var wt = wordsTopY();
+            if (wt) ty = Math.min(ty, Math.max(2, wt - charH(el) - 6));
+        }
         // the requested seat is kept, never the clamped one, so a later re-seat is honest
         CHAR_LAST[el === guideEl ? 'guide' : 'pal'] = { x: x, y: y };
     }
