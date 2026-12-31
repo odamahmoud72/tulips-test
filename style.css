@@ -612,3 +612,8 @@ body {
 /* while she hops on the button the intro line lifts just enough to stay readable behind her */
 .intro p { transition: transform .45s cubic-bezier(.4,0,.25,1); }
 .intro.make-room p { transform: translateY(-92px); }
+
+/* bubble above a character: the tail points down at their head */
+.bubble.tail-down::after { left: 50%; bottom: auto; top: auto; margin-left: -5px;
+  bottom: -6px; border-left: 0; border-top: 0;
+  border-right: 1px solid rgba(255,190,215,0.24); border-bottom: 1px solid rgba(255,190,215,0.24); }

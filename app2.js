@@ -2340,6 +2340,7 @@ function holdFor(text) {
 }
 function sayRight(text, x, y, dur) {
     bubbleEl.classList.remove('below');
+    bubbleEl.classList.remove('tail-down');
     bubbleEl.classList.add('rtail');
     bubbleEl.textContent = text;
     place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
@@ -2348,6 +2349,7 @@ function sayRight(text, x, y, dur) {
 }
 function say(text, x, y, dur) {
     bubbleEl.classList.remove('below');
+    bubbleEl.classList.remove('tail-down');
     bubbleEl.classList.remove('rtail');
     bubbleEl.textContent = text;
     place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
@@ -2355,10 +2357,58 @@ function say(text, x, y, dur) {
     return holdFor(text);
 }
 function sayBelow(text, x, y, dur) {
+    bubbleEl.classList.remove('tail-down');
     bubbleEl.classList.remove('rtail');
     bubbleEl.classList.add('below');
     bubbleEl.textContent = text;
     place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
+    bubbleEl.style.opacity = '1';
+    return holdFor(text);
+}
+function sayAtHead(el, text) {
+    // a bubble that belongs to one character: over their head with the tail pointing down at it,
+    // or beside the head with the tail pointing across at it when the intro block is in the way
+    bubbleEl.classList.remove('below');
+    bubbleEl.classList.remove('rtail');
+    bubbleEl.classList.remove('tail-down');
+    bubbleEl.textContent = text;
+    bubbleEl.style.opacity = '0';
+    var s = stageEl.getBoundingClientRect();
+    var r = el.getBoundingClientRect();
+    var bw = bubbleEl.offsetWidth || 130, bh = bubbleEl.offsetHeight || 40;
+    var left = r.left - s.left, right = r.right - s.left, top = r.top - s.top;
+    var cx = left + r.width / 2;
+    function hits(y) {
+        var cands = [];
+        var pEl = document.querySelector('#intro p');
+        if (pEl && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(pEl));
+        if (startBtn && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(startBtn));
+        var pr = panelRectY();
+        if (pr) cands.push({ l: 0, t: pr.top, w: s.width, h: pr.bottom - pr.top });
+        for (var i = 0; i < cands.length; i++) {
+            var c = cands[i];
+            if (c.w < 4 || c.h < 4) continue;
+            if (y + bh > c.t - 6 && y < c.t + c.h + 6) return true;
+        }
+        return false;
+    }
+    var y = Math.round(top - bh - 12), x, placed = false;
+    if (y >= 6 && !hits(y)) {
+        x = Math.round(cx - bw / 2);
+        bubbleEl.classList.add('tail-down');
+        placed = true;
+    } else {
+        // beside the head: right of them if the room is there, otherwise left
+        var yy = Math.round(top + 4);
+        if (right + 10 + bw <= s.width - 6 && !hits(yy)) { x = Math.round(right + 10); }
+        else if (left - 10 - bw >= 6 && !hits(yy)) { x = Math.round(left - 10 - bw); bubbleEl.classList.add('rtail'); }
+        else { x = Math.round(cx - bw / 2); y = Math.max(6, Math.min(y, s.height - bh - 6)); bubbleEl.classList.add('tail-down'); }
+        if (!bubbleEl.classList.contains('rtail')) y = yy; else y = yy;
+        placed = true;
+    }
+    x = Math.max(6, Math.min(x, Math.round(s.width - bw - 6)));
+    y = Math.max(6, y);
+    place(bubbleEl, x, y, 0);
     bubbleEl.style.opacity = '1';
     return holdFor(text);
 }
@@ -2431,8 +2481,7 @@ later(7120, function () {
     place(palEl, 165, yPx(62), 440, 'ease-out');
 });
 later(7700, function () {
-    var b = btnBox();
-    sayBelow('hey ADHD queen, chill for a second', 190, yPx(40), 0);
+    sayAtHead(palEl, 'hey ADHD queen, chill for a second');
     AUD.voice('him');
 });
 
