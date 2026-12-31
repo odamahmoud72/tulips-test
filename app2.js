@@ -2329,7 +2329,7 @@ function seqReset() {
 }
 function pump() {
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
-    if (!SEQ.q.length) { SEQ.waitStarted = 0; return; }
+    if (!SEQ.q.length) return;
     SEQ.q.sort(function (a, b) { return a.due - b.due || a.n - b.n; });
     var next = SEQ.q[0];
     var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
