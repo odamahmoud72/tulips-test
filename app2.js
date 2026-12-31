@@ -2513,6 +2513,10 @@ function tapNo() {
         askN.style.opacity = '0';
         askN.style.pointerEvents = 'none';
         askN.classList.add('gone');
+        // NO is gone: slide the row so YES sits centred under the question
+        var rb = askRow.getBoundingClientRect(), yb = askY.getBoundingClientRect();
+        var shift = (rb.left + rb.width / 2) - (yb.left + yb.width / 2);
+        askRow.style.transform = 'translateX(' + (shift > 0 ? shift : 0).toFixed(1) + 'px)';
         return;
     }
     askN.style.transform = 'scale(' + s.toFixed(2) + ')';
@@ -2614,6 +2618,7 @@ function bringNewBouquet() {
         askN.style.transform = 'scale(1)';
         askN.style.opacity = '1';
         askN.style.pointerEvents = 'auto';
+        askRow.style.transform = 'translateX(0px)';
         noTaps = 0;
         askNote.classList.remove('on');
         askEl.classList.add('on');
@@ -2707,6 +2712,13 @@ function growSecondBouquet() {
         place(guideEl, 200, yPx(80), 500, 'ease-out');
     }, 19500);
     setTimeout(function () { flyEl.style.opacity = '0'; }, 20300);
+    // and she comes back to her own slot, side by side with him, for the last frame
+    setTimeout(function () {
+        guideArt.classList.remove('run', 'look');
+        AUD.walk(false);
+        place(guideEl, 90, yPx(58), 700, 'ease-out');
+        place(palEl, 214, yPx(58), 700, 'ease-out');
+    }, 20400);
 }
 
 /* ---- dev hooks: ?act=1 runs the act straight away, ?act=2 also taps yes ---- */
