@@ -562,3 +562,13 @@ body {
   transition: opacity .9s ease, transform .9s ease;
 }
 .wiltline.is-in { opacity: 1; transform: translate(-50%, 0); }
+
+/* the act is over: the code panel folds to a summary bar */
+.panel.is-collapsed {
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  overflow: hidden !important;
+  background: rgba(7,6,11,.72) !important;
+}
+.panel.is-collapsed .code { display: none !important; }

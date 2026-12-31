@@ -2693,10 +2693,11 @@ function bringNewBouquet() {
         nextLine();
     }, 12100);
 
-    // then the three lines
+    // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
     setTimeout(function () {
         hush();
         wordsEl.classList.add('is-in');
+        panelEl.classList.add('is-collapsed');
     }, 14400);
     // after the lines: a butterfly drifts in and she runs after it
     setTimeout(function () {
