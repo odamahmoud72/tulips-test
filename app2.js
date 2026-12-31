@@ -2616,8 +2616,9 @@ later(9500, function () {
     guideArt.classList.add('run');
     palArt.classList.add('run');
     AUD.walk(true);
-    place(palEl, 296, yPx(64), 1000, 'ease-in');
-    setTimeout(function () { place(guideEl, 430, yPx(66), 1050, 'ease-in'); }, 190);
+    // the chase leaves the frame: he bolts off the right edge and she follows him out
+    place(palEl, 420, yPx(64), 1000, 'ease-in');
+    setTimeout(function () { place(guideEl, 470, yPx(66), 1050, 'ease-in'); }, 190);
 });
 
 // 6. settle: the button waits for him, and both of them stay on the stage
