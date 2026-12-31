@@ -2188,7 +2188,7 @@ later(2350, function () {
     guideArt.classList.remove('run');
     guideArt.classList.add('look');
     AUD.walk(false);
-    say('wait, you look just like me', 96, yPx(69.5), 0);
+    say('wait, you look just like me', 96, yPx(56), 0);
     AUD.voice('her');
 });
 
