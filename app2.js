@@ -947,6 +947,9 @@ if (panelEl && window.MutationObserver) {
     new MutationObserver(function () { setTimeout(reclampChars, 0); })
         .observe(panelEl, { attributes: true, attributeFilter: ['class', 'style'] });
 }
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () { setTimeout(function () { layout(); reclampChars(); }, 0); });
+}
 var introEl = document.getElementById('intro');
 var wordsEl = document.getElementById('words');
 var dedEl = document.getElementById('ded');
@@ -2209,17 +2212,29 @@ function bandBottom() {
     }
     return H - 39;
 }
-function yPx(pct) {
-    if (mobileCol()) {
-        var top80 = stageH() - 39 - 132;
-        var pr0 = panelRectY();
-        if (pr0) top80 = Math.max(top80, pr0.bottom + CHAR_ANIM_MARGIN);
-        if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
-        return Math.max(0, clampCharY(top80 - (80 - pct) * 2.2, guideEl));
+function cssPx(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+    var n = parseFloat(v);
+    return isFinite(n) && n > 0 ? n : fallback;
+}
+function charH(el) { return el === palEl ? cssPx('--pal-h', 142) : cssPx('--char-h', 132); }
+/* THE FLOOR: the lowest a character's top may sit. While the code panel is up they stand
+   above it, never behind it; with no panel they stand on the ground line. One function,
+   used by yPx, clampCharY, reclampChars and place. */
+function floorFor(el) {
+    var h = charH(el), ground = stageH() - 39 - h, band = panelRectY();
+    if (band && band.bottom - band.top > 8) {
+        var above = band.top - h - CHAR_ANIM_MARGIN;
+        if (above >= 4) return Math.min(ground, above);
     }
-    var b = bandBottom() - 132;
-    if (b < 80) b = 80;
-    return b * pct / 80;
+    return ground;
+}
+function yPx(pct) {
+    if (!mobileCol()) {
+        var h0 = charH(guideEl), b0 = Math.max(80, bandBottom() - h0);
+        return b0 * pct / 80;
+    }
+    return Math.max(0, floorFor(guideEl) - (80 - pct) * 2.2);
 }
 var CHAR_ANIM_MARGIN = 16;   // the bounce dips 15px above the sprite box
 var CHAR_LAST = {};
@@ -2230,14 +2245,7 @@ function panelRectY() {
     return { top: r.top - t, bottom: r.bottom - t };
 }
 function clampCharY(y, el) {
-    var pr = panelRectY();
-    if (!pr) return y;
-    var h = (el === palEl) ? 142 : 132;
-    var below = pr.bottom + CHAR_ANIM_MARGIN;
-    // if the whole character fits under the panel, keep it under; otherwise sit it above
-    if (below + h <= stageH() - 4) return y < below ? below : y;
-    var above = pr.top - h - CHAR_ANIM_MARGIN;
-    return y > above ? above : y;
+    return Math.min(Math.max(0, y), floorFor(el));
 }
 function reclampChars() {
     var k, el, p;
@@ -2249,13 +2257,15 @@ function reclampChars() {
     }
 }
 function place(el, x, y, dur, ease) {
+    var ty = y;
     if (el && (el === guideEl || el === palEl)) {
-        y = clampCharY(y, el);
+        ty = clampCharY(y, el);
+        // the requested seat is kept, never the clamped one, so a later re-seat is honest
         CHAR_LAST[el === guideEl ? 'guide' : 'pal'] = { x: x, y: y };
     }
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
     el.style.transitionTimingFunction = (ease || 'cubic-bezier(.4,0,.25,1)') + ', ease';
-    el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(ty) + 'px)';
 }
 function settle(el, dur) {
     var m = /translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\)/.exec(el.style.transform || '');
@@ -2942,12 +2952,6 @@ function growSecondBouquet() {
     // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
     at(function () {
         hush();
-        if (mobileCol()) {
-            [guideEl, palEl].forEach(function (el) {
-                var m = /translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\)/.exec(el.style.transform || '');
-                if (m) place(el, parseFloat(m[1]), Math.max(0, parseFloat(m[2]) - 70), 700, 'ease-out');
-            });
-        }
         wordsEl.classList.add('is-in');
         panelEl.classList.add('is-collapsed');
     }, 14400);
