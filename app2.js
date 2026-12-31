@@ -2435,7 +2435,9 @@ function later(ms, fn) { at(ms, fn); }
 var storyOver = false;
 
 place(guideEl, 26, yPx(80), 0);
-place(palEl, -220, yPx(63), 0);
+// he is on screen from the first frame, not arriving later: both of them are always there
+palEl.style.opacity = '1';
+place(palEl, 165, yPx(62), 0);
 place(flyEl, -30, yPx(59), 0);
 guideEl.style.opacity = '1';
 flyEl.style.opacity = '1';
@@ -2480,11 +2482,10 @@ later(3200, function () {
 
 // 4. he walks in from the side edge, then hops up beside her
 later(5900, function () {
-    palEl.style.opacity = '1';
-    place(palEl, 400, yPx(62), 0);
+    // already standing there: a small hop in place instead of walking in from off screen
     palArt.classList.add('run');
     AUD.walk(true);
-    setTimeout(function () { place(palEl, 165, yPx(62), 1200, 'ease-out'); }, 60);
+    place(palEl, 165, yPx(60), 500, 'ease-out');
 });
 later(7120, function () {
     palArt.classList.remove('run');
