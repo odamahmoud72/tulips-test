@@ -540,3 +540,25 @@ body {
   border-radius: 5px !important;
   color: #ffd9e6 !important;
 }
+
+/* ---- slot for the wilt line under the bouquet (copy comes from Oda, element stays empty until then) ---- */
+.wiltline {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%, 6px);
+  max-width: 78%;
+  text-align: center;
+  font-size: 12px !important;
+  line-height: 1.65 !important;
+  color: #ffe1ec !important;
+  background: rgba(6,4,14,.62);
+  padding: 7px 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(255,190,215,.10);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity .9s ease, transform .9s ease;
+}
+.wiltline.is-in { opacity: 1; transform: translate(-50%, 0); }

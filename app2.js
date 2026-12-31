@@ -1037,6 +1037,9 @@ function startWilt() {
     wiltPetals = true;
     countEl.classList.add('is-gone');
     countEl.style.display = 'none';
+    // wilt line: only shows once there is copy in it
+    var wl = document.getElementById('wiltline');
+    if (wl && wl.textContent.trim()) wl.classList.add('is-in');
     setTimeout(function () {
         panelEl.classList.remove('is-in');
         panelEl.setAttribute('aria-hidden', 'true');
