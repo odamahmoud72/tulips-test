@@ -524,3 +524,19 @@ body {
 .ded{font-size:11.5px !important;line-height:1.8 !important;}
 .count{font-size:10.5px !important;letter-spacing:.08em !important;}
 .panel,.panel *{font-size:10.5px !important;line-height:1.6 !important;}
+
+/* ---- text backing plates so copy never sits straight on the starfield ---- */
+.intro p, .words, .ded {
+  background: rgba(6,4,14,.62) !important;
+  padding: 8px 12px !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px rgba(255,190,215,.10) !important;
+  display: inline-block !important;
+}
+.words, .ded { display: block !important; }
+.count {
+  background: rgba(6,4,14,.62) !important;
+  padding: 3px 9px !important;
+  border-radius: 5px !important;
+  color: #ffd9e6 !important;
+}
