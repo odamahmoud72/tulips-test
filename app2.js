@@ -2692,6 +2692,7 @@ S.basketOn = 0; S.bx = 0; S.by = 0; S.bs = 1; S.art = 0;
 var askEl = document.getElementById('ask');
 var askQ = document.getElementById('askq');
 var askY = document.getElementById('asky');
+var askTimer = 0;
 var askN = document.getElementById('askn');
 var askNote = document.getElementById('asknote');
 var askRow = document.querySelector('#ask .row');
@@ -2864,8 +2865,8 @@ function tapNo() {
     askN.style.transform = 'scale(' + s.toFixed(2) + ')';
 }
 
-askY.addEventListener('click', function (e) { e.stopPropagation(); shrinkYes(); });
-askN.addEventListener('click', function (e) { e.stopPropagation(); tapNo(); });
+askY.addEventListener('click', function (e) { e.stopPropagation(); if (askTimer) { clearTimeout(askTimer); askTimer = 0; } shrinkYes(); });
+askN.addEventListener('click', function (e) { e.stopPropagation(); if (askTimer) { clearTimeout(askTimer); askTimer = 0; } tapNo(); });
 
 function bringNewBouquet() {
     if (actDone) return;
@@ -2966,6 +2967,17 @@ function bringNewBouquet() {
         askNote.classList.remove('on');
         askEl.classList.add('on');
         AUD.voice('him');
+        // she opens the link and never taps: if nobody answers in ten seconds the question
+        // answers itself as YES, the same path a tap takes. A tap always wins and cancels it.
+        if (!params.has('full') && !params.has('act')) {
+            if (askTimer) clearTimeout(askTimer);
+            askTimer = setTimeout(function () {
+                askTimer = 0;
+                if (saidYes) return;
+                if (!askEl.classList.contains('on')) return;
+                shrinkYes();
+            }, 10000);
+        }
     }, 14800);
 
 }
