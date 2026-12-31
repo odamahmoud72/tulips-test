@@ -2562,8 +2562,12 @@ function hopGuide(times) {
 // 4. he comes in quietly, and SHE is the one fidgeting nervously before he speaks
 later(5900, function () {
     place(palEl, 165, yPx(62), 600, 'ease-out');
+    // she is the one who trembles: a fast sideways jitter of the sprite itself, a dozen
+    // beats, before he says a word. He does not move at all.
     guideArt.classList.add('mad');
+    guideArt.classList.add('tremble');
     setTimeout(function () { guideArt.classList.remove('mad'); }, 1600);
+    setTimeout(function () { guideArt.classList.remove('tremble'); }, 1720);
 });
 later(7120, function () {
     place(palEl, 165, yPx(62), 440, 'ease-out');
@@ -2578,10 +2582,13 @@ later(8700, function () {
     hush();
     guideArt.classList.remove('bounce');
     guideArt.classList.add('mad');
+    // the flush moves her too, not just her cheeks: the same sideways tremble
+    guideArt.classList.add('tremble');
     guideArt.src = HER_MAD;
     guideEl.classList.add('flush');
     AUD.huff();
     setTimeout(function () { guideEl.classList.remove('flush'); }, 1500);
+    setTimeout(function () { guideArt.classList.remove('tremble'); }, 1250);
 });
 later(9500, function () {
     guideEl.classList.remove('on-btn');
@@ -2982,6 +2989,29 @@ function bringNewBouquet() {
 
 }
 
+/* WHERE THE CLOSING LINES SIT, in the same coordinates place() uses. The words block is
+   laid out once and its offsetTop does not move while it fades in, so this is the honest
+   top of the text band. Everything that flies or walks during the closing reads it. */
+function wordsTopY() {
+    // stage-relative, the same coordinates place() writes: offsetTop is page-relative and
+    // shifts when the page's own layout shifts under the folded panel
+    var wr = wordsEl.getBoundingClientRect(), st = stageEl.getBoundingClientRect();
+    var t = Math.round(wr.top - st.top);
+    return (wr.height > 8 && t > 8) ? t : 0;
+}
+function clearFlyY() {
+    var top = wordsTopY();
+    if (!top) return yPx(71);
+    // measure the fly, never assume it: a taller sprite would dip a wing into a line
+    var fh = flyEl.getBoundingClientRect().height || 81;
+    return Math.max(6, Math.round(top - fh - 10));
+}
+function clearCharY(el) {
+    var top = wordsTopY();
+    if (!top) return yPx(80);
+    return Math.max(4, Math.round(top - charH(el) - 6));
+}
+
 function growSecondBouquet() {
     // keep both characters in the band above the panel while it types
     place(guideEl, 90, yPx(58), 320, 'ease-out');
@@ -3074,9 +3104,17 @@ function growSecondBouquet() {
         guideArt.classList.add('mad');
         guideArt.classList.add('run');
         AUD.walk(true);
-        place(guideEl, 470, yPx(70), 900, 'ease-in');
+        // her way out: she keeps to the right-hand edge and slips behind the glyphs, so
+        // the closing lines stay readable the whole way down, then she is gone off the edge
+        guideEl.classList.add('under');
+        // she keeps to the right-hand edge, slips behind the glyphs so the lines stay
+        // readable, then is gone off the edge with him behind her
+        place(guideEl, 320, clearCharY(guideEl), 380, 'ease-in');
+        at(function () { place(guideEl, 340, yPx(70), 560, 'ease-in'); }, 400);
+        at(function () { place(guideEl, 500, yPx(70), 620, 'ease-in'); }, 1020);
         setTimeout(function () {
             palArt.classList.add('run');
+            palEl.classList.add('under');
             place(palEl, 530, yPx(70), 950, 'ease-in');
         }, 420);
         setTimeout(function () { AUD.walk(false); }, 1600);
@@ -3084,27 +3122,24 @@ function growSecondBouquet() {
 
     // after the lines: a butterfly drifts in and she runs after it
     at(function () {
-        // the butterfly keeps out of the closing text band, the same way they do
-        var st = stageEl.getBoundingClientRect();
-        var wr = wordsEl.getBoundingClientRect();
-        var flyY = wr.height > 8 ? Math.max(20, Math.round((wr.top - st.top) - 78)) : yPx(71);
+        // the butterfly keeps out of the closing text band for its whole flight
         flyEl.style.opacity = '1';
-        place(flyEl, -40, flyY, 0);
-        place(flyEl, 150, flyY, 1600, 'ease-out');
+        place(flyEl, -40, clearFlyY(), 0);
+        place(flyEl, 150, clearFlyY(), 1600, 'ease-out');
         guideArt.classList.add('look');
     }, 15800);
     at(function () {
         guideArt.classList.remove('look');
         guideArt.classList.add('run');
         AUD.walk(true);
-        place(flyEl, 300, yPx(70), 2000, 'ease-in-out');
-        place(guideEl, 214, yPx(80), 2000, 'ease-in-out');
+        place(flyEl, 300, clearFlyY(), 2000, 'ease-in-out');
+        place(guideEl, 214, clearCharY(guideEl), 2000, 'ease-in-out');
     }, 17400);
     at(function () {
-        place(flyEl, 410, yPx(66), 900, 'ease-out');
+        place(flyEl, 410, clearFlyY() - 6, 900, 'ease-out');
         guideArt.classList.remove('run');
         AUD.walk(false);
-        place(guideEl, 200, yPx(80), 500, 'ease-out');
+        place(guideEl, 200, clearCharY(guideEl), 500, 'ease-out');
     }, 19500);
     at(function () { flyEl.style.opacity = '0'; }, 20300);
     // and she comes back to her own slot, side by side with him, for the last frame
@@ -3131,7 +3166,17 @@ function growSecondBouquet() {
                 if (typeof doWilt === 'function') { doWilt(); } else { startAct(); }
             }, 600);
             if (which === '2') {
-                setTimeout(function () { shrinkYes(); }, 26500);
+                // tap YES the moment the question is actually on screen, however long the
+                // story has grown. A fixed delay goes stale every time the timeline moves.
+                (function waitAsk() {
+                    var a = document.getElementById('ask');
+                    if (a && a.classList.contains('on')) {
+                        var y = document.getElementById('asky');
+                        if (y) y.click();
+                        return;
+                    }
+                    setTimeout(waitAsk, 250);
+                })();
             }
         }, 5200);
     } catch (e) {}
@@ -3182,4 +3227,32 @@ function growSecondBouquet() {
     } catch (e) {}
 })();
 
+})();
+
+/* ---- character motion the stylesheet does not own: her sideways tremble, and the
+   moment she slips behind the closing words so they stay readable ---- */
+(function () {
+    var st = document.createElement('style');
+    st.id = 'char-motion';
+    st.textContent =
+        '@keyframes tremble{0%{transform:translateX(-4px)}25%{transform:translateX(4px)}50%{transform:translateX(-3px)}75%{transform:translateX(3px)}100%{transform:translateX(0)}}' +
+        '#guide img.tremble{animation:tremble .13s steps(1,end) 11 !important;}' +
+        '#guide.under,#pal.under{z-index:0 !important;}';
+    document.head.appendChild(st);
+})();
+
+/* ---- no tap at all: the invitation holds for a few seconds so it can be read, then it
+   presses START itself. A real tap cancels that. Dev previews press START themselves. */
+(function () {
+    try {
+        var q = new URLSearchParams(location.search);
+        if (q.has('act') || q.has('wilt') || q.has('full')) return;
+        var autoStart = setTimeout(function () {
+            if (mode !== 'intro') return;
+            var b = document.getElementById('start');
+            if (b) b.click();
+        }, 11500);
+        var st = document.getElementById('start');
+        if (st) st.addEventListener('click', function () { clearTimeout(autoStart); }, true);
+    } catch (e) {}
 })();
