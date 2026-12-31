@@ -2232,7 +2232,7 @@ later(5900, function () {
     place(palEl, 400, yPx(62), 0);
     palArt.classList.add('run');
     AUD.walk(true);
-    setTimeout(function () { place(palEl, 302, yPx(62), 1200, 'ease-out'); }, 60);
+    setTimeout(function () { place(palEl, 165, yPx(62), 1200, 'ease-out'); }, 60);
 });
 later(7120, function () {
     palArt.classList.remove('run');
