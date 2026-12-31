@@ -600,3 +600,8 @@ body {
   .wiltline { top: 45% !important; }
   .ded { padding: 0 14px !important; }
 }
+/* short phones: the dedication line keeps a clear right margin so his sprite never
+   stands on it when the panel pushes him up into that band */
+@media (max-width: 700px) and (max-height: 700px) {
+  .ded { padding: 0 118px 0 14px !important; }
+}
