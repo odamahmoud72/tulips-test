@@ -3055,16 +3055,15 @@ function growSecondBouquet() {
         panelEl.classList.add('is-collapsed');
         // and the closing text stays whole: they stand above it, one each side,
         // instead of in front of the words
-        setTimeout(function () {
+        (function seat(tries) {
             var st = stageEl.getBoundingClientRect();
             var wr = wordsEl.getBoundingClientRect();
-            if (!wr.height) return;
+            if (wr.height < 8) { if (tries < 25) setTimeout(function () { seat(tries + 1); }, 100); return; }
             var feet = (wr.top - st.top) - 8;
-            var gw = guideEl.getBoundingClientRect().width;
             var pw = palEl.getBoundingClientRect().width;
-            place(guideEl, 10, Math.round(feet - charH(guideEl)), 700, 'ease-out');
-            place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 700, 'ease-out');
-        }, 120);
+            place(guideEl, 10, Math.round(feet - charH(guideEl)), 500, 'ease-out');
+            place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 500, 'ease-out');
+        })(0);
     }, 14400);
     // the ending beat: once the lines are read she bolts, shy and still shaking, and he
     // runs after her - both of them leave the frame past the right edge
