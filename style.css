@@ -212,8 +212,8 @@ body {
 .words.is-in { opacity: 1; transform: none; }
 .words, .words * { color: #fff1f6 !important; text-shadow: 0 2px 14px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.7); }
 .words .w {
-    font-size: 12.5px;
-    line-height: 1.5;
+    font-size: 11px;
+    line-height: 1.6;
     color: #c9a6bd;
     max-width: 352px;
     white-space: nowrap;
