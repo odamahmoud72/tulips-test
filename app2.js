@@ -2608,7 +2608,8 @@ later(9500, function () {
     AUD.walk(true);
     // the chase leaves the frame: he bolts off the right edge and she follows him out
     place(palEl, 420, yPx(64), 1000, 'ease-in');
-    setTimeout(function () { place(guideEl, 470, yPx(66), 1050, 'ease-in'); }, 190);
+    // through the queue, not a raw timer, so a later step can never be overrun by this one
+    at(function () { place(guideEl, 470, yPx(66), 1050, 'ease-in'); }, 190);
 });
 
 // 6. settle: the button waits for him, and both of them stay on the stage
