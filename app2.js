@@ -1001,6 +1001,8 @@ function resetAll() {
     wordsEl.classList.remove('is-in');
     dedEl.classList.remove('is-in');
     countEl.classList.remove('is-gone');
+    var wl0 = document.getElementById('wiltline');
+    if (wl0) { wl0.classList.remove('is-in'); wl0.innerHTML = ''; }
     panelEl.classList.remove('is-in');
     panelEl.setAttribute('aria-hidden', 'true');
     introEl.classList.remove('is-gone');
@@ -1035,11 +1037,22 @@ function startWilt() {
     tween(S, 'wilt', 1, 3.0);
     petalsOn = true;
     wiltPetals = true;
+    // first line shows the real local time the moment the act begins
+    var w1 = document.getElementById('w1');
+    if (w1) {
+        var now = new Date();
+        var hh = now.getHours() % 12; if (hh === 0) hh = 12;
+        var mm = now.getMinutes(); if (mm < 10) mm = '0' + mm;
+        w1.textContent = "It's " + hh + ':' + mm + '. New year, same thing on my mind.';
+    }
     countEl.classList.add('is-gone');
     countEl.style.display = 'none';
-    // wilt line: only shows once there is copy in it
+    // wilt line: Oda's copy, fades in as the wilt tween starts and stays
     var wl = document.getElementById('wiltline');
-    if (wl && wl.textContent.trim()) wl.classList.add('is-in');
+    if (wl) {
+        wl.innerHTML = "Tulips don't die when they droop. They just go deeper.<br>This isn't an ending. It's the deeper part.";
+        wl.classList.add('is-in');
+    }
     setTimeout(function () {
         panelEl.classList.remove('is-in');
         panelEl.setAttribute('aria-hidden', 'true');
