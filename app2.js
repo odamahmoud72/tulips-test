@@ -2311,10 +2311,17 @@ function bubbleFits(x, y, w, h, other) {
 // ---------------------------------------------------------------- the sequence clock
 // Every story step goes through at(). Nothing moves on while a line is still being read.
 var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0 };
+var STORY_TIMERS = [];
+function storyLater(ms, fn) { var t = setTimeout(fn, ms); STORY_TIMERS.push(t); return t; }
+function storyClearTimers() {
+    for (var i = 0; i < STORY_TIMERS.length; i++) clearTimeout(STORY_TIMERS[i]);
+    STORY_TIMERS.length = 0;
+}
 function seqReset() {
     SEQ.gen++;
     SEQ.q.length = 0;
     SEQ.speechUntil = 0;
+    storyClearTimers();
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
 }
 function pump() {
@@ -2326,8 +2333,13 @@ function pump() {
     SEQ.timer = setTimeout(function () {
         SEQ.timer = null;
         if (Date.now() < SEQ.speechUntil) { pump(); return; }
+        var now = Date.now();
         var item = SEQ.q.shift();
         if (!item) { pump(); return; }
+        // a step held up by a line being read must not drag the queue with it: rebase the
+        // remaining steps by the lateness, so the gaps between them survive the pause
+        var late = now - item.due;
+        if (late > 250) { for (var i = 0; i < SEQ.q.length; i++) { SEQ.q[i].due += late; } }
         if (item.gen !== SEQ.gen) { pump(); return; }
         try { item.fn(); } catch (e) {}
         pump();
@@ -2563,26 +2575,26 @@ startEl.addEventListener('click', function () {
     storyHold = true;
 
     // he walks back in and says the bouquet line, kept clear of the flowers
-    setTimeout(function () {
+    storyLater(function () {
         palEl.style.opacity = '1';
         place(palEl, 400, yPx(73), 320, 'ease-out');
         palArt.classList.add('run');
         AUD.walk(true);
-        setTimeout(function () { place(palEl, 252, yPx(73), 1250, 'ease-out'); }, 60);
-        setTimeout(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1330);
+        storyLater(function () { place(palEl, 252, yPx(73), 1250, 'ease-out'); }, 60);
+        storyLater(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1330);
     }, 900);
 
     // she comes out from the other side and answers
-    setTimeout(function () {
+    storyLater(function () {
         guideEl.style.opacity = '1';
         place(guideEl, 26, yPx(73), 320, 'ease-out');
         guideArt.classList.add('run');
         AUD.walk(true);
-        setTimeout(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
-        setTimeout(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
+        storyLater(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
+        storyLater(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
     }, 22500);
 
-    setTimeout(function () { storyHold = false; if (wiltPending) doWilt(); }, 37800);
+    storyLater(function () { storyHold = false; if (wiltPending) doWilt(); }, 37800);
 });
 
 var _startWilt = startWilt;
