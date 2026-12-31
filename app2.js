@@ -653,9 +653,9 @@ function layout() {
     var dedTopCss;
     if (mobileCol()) {
         var groundY = Math.round(SH - 54);           // one ground line, just above the countdown
-        if (laptopEl) { laptopEl.style.left = '20px'; laptopEl.style.top = (groundY - 68) + 'px'; }
+        if (laptopEl) { laptopEl.style.left = '26px'; laptopEl.style.top = (groundY - 68) + 'px'; }
         if (panelEl2) {
-            panelEl2.style.left = '124px';
+            panelEl2.style.left = '126px';
             panelEl2.style.top = (groundY - 118) + 'px';
             panelEl2.style.bottom = 'auto';
             panelEl2.style.height = '118px';
@@ -765,7 +765,7 @@ function render(dt) {
     if (bfOn) drawButterfly(ctx, S.clock || 0, S.wilt, true);
     ctx.save();
     ctx.translate(S.bqX || 0, S.bqY || 0);
-    ctx.translate(50, 128); ctx.rotate(S.bqR || 0); var _bs = (S.bqS || 1) * 0.80; ctx.scale(_bs, _bs); ctx.translate(-50, -128);
+    ctx.translate(50, 128); ctx.rotate(S.bqR || 0); var _bs = (S.bqS || 1) * 0.80 * (0.45 + 0.55 * Math.min(1, S.grow || 0)); ctx.scale(_bs, _bs); ctx.translate(-50, -128);
     if (!S.gone && (S.art || 0) < 1.5) {
         if ((S.art || 0) > 0.5) { drawBouquet(ctx, S.grow, S.wilt); }
         else { LILYART.draw(ctx, DW, DH, LILYM, S.grow * LILYART.GROW_END, 1, S.wilt, true); }
@@ -1036,8 +1036,8 @@ function sitAtLaptop() {
     if (!mobileCol()) return;
     var lapTop = Math.round(stageH() - 54 - 68);
     palEl.classList.add('seated');
-    place(palEl, 20, lapTop - 90, 900, 'ease-out');
-    place(guideEl, 292, yPx(80), 900, 'ease-out');
+    place(palEl, 26, lapTop - 90, 900, 'ease-out');
+    place(guideEl, 288, yPx(80), 900, 'ease-out');
 }
 function startSequence() {
     gen++;
@@ -2418,11 +2418,11 @@ function openingGather() {
     // she is already there, waiting and watching him run
     guideEl.style.opacity = '1';
     guideArt.classList.add('look');
-    place(guideEl, 292, floorY, 0);
+    place(guideEl, 288, floorY, 0);
     // the laptop and the small window arrive, then he goes to it and sits
     setTimeout(function () { if (laptopEl) laptopEl.classList.add('is-in'); }, 3400);
     setTimeout(function () { panelEl.classList.add('is-in'); panelEl.setAttribute('aria-hidden', 'false'); }, 3900);
-    setTimeout(function () { runTo(palEl, 20, sitTop, 900); }, 3800);
+    setTimeout(function () { runTo(palEl, 26, sitTop, 900); }, 3800);
     setTimeout(function () { stop(palEl); }, 4700);
     // and only then the code starts
     setTimeout(function () {
