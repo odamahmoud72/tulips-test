@@ -182,7 +182,7 @@ body {
     text-transform: uppercase;
     transition: opacity 0.8s ease;
 }
-.count.is-gone { opacity: 0; }
+.count.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
 .count b {
     font-weight: 500;
     color: #ffb0c9;

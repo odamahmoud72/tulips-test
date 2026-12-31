@@ -1035,10 +1035,11 @@ function startWilt() {
     tween(S, 'wilt', 1, 3.0);
     petalsOn = true;
     wiltPetals = true;
+    countEl.classList.add('is-gone');
+    countEl.style.display = 'none';
     setTimeout(function () {
         panelEl.classList.remove('is-in');
         panelEl.setAttribute('aria-hidden', 'true');
-        countEl.classList.add('is-gone');
     }, 900);
     setTimeout(function () { dedEl.classList.remove('is-in'); }, 1200);
 }
