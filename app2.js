@@ -1047,6 +1047,7 @@ function startWilt() {
     }
     countEl.classList.add('is-gone');
     countEl.style.display = 'none';
+    hush();
     // wilt line: Oda's copy, fades in as the wilt tween starts and stays
     var wl = document.getElementById('wiltline');
     if (wl) {
@@ -2447,6 +2448,7 @@ function startAct() {
         guideEl.classList.add('flush');
         sayRight("you don't deserve this bouquet", 88, yPx(73.5), 0);
         AUD.voice('him');
+        setTimeout(function () { hush(); }, 2800);
         setTimeout(function () { guideEl.classList.remove('flush'); }, 1400);
     }, 1200);
 
