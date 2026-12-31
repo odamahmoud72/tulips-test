@@ -581,7 +581,8 @@ body {
 .intro .start {
   position: fixed !important;
   left: 50% !important;
-  bottom: 92px !important;
+  top: 172px !important;
+  bottom: auto !important;
   margin: 0 !important;
   transform: translateX(-50%) !important;
   z-index: 3;
