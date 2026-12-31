@@ -1983,6 +1983,8 @@ var HER_NORMAL = document.getElementById('guideart').src;
 var HER_MAD = 'her-mad-open4.png';
 var HER_CRY = 'her-cry-open4.png';
 var HER_LAUGH = 'her-laugh3.png';
+var HIM_NORMAL = document.getElementById('palart').src;
+var HIM_LAUGH = 'him-laugh2.png';
 
 var flyCv = document.getElementById('flyart');
 flyCv.width = 64; flyCv.height = 46;
@@ -2536,7 +2538,7 @@ function shrinkYes() {
     setTimeout(function () { askY.style.transform = 'scale(1)'; }, 220);
     AUD.pop();
     setTimeout(function () { askEl.classList.remove('on'); }, 260);
-    setTimeout(function () { bringNewBouquet(); }, 900);
+    setTimeout(function () { growSecondBouquet(); }, 900);
 }
 
 function tapNo() {
@@ -2555,7 +2557,6 @@ askN.addEventListener('click', function (e) { e.stopPropagation(); tapNo(); });
 function bringNewBouquet() {
     if (actDone) return;
     actDone = true;
-    askEl.classList.remove('on');
     hush();
 
     // she cries
@@ -2586,10 +2587,12 @@ function bringNewBouquet() {
         guideArt.src = HER_NORMAL;
         guideEl.classList.remove('flush');
         guideArt.src = HER_LAUGH;
+        palArt.src = HIM_LAUGH;
         palArt.classList.add('bounce');
         AUD.pop(); AUD.voice('him');
         setTimeout(function () { AUD.pop(); }, 260);
         setTimeout(function () { palArt.classList.remove('bounce'); }, 700);
+        setTimeout(function () { palArt.src = HIM_NORMAL; }, 1900);
     }, 5200);
 
     // the chase: she runs after him all over the page
@@ -2598,6 +2601,7 @@ function bringNewBouquet() {
         hush();
         palArt.classList.add('run');
         guideArt.classList.add('run');
+        guideArt.src = HER_MAD;
         AUD.walk(true);
         place(palEl, 306, yPx(78), 850, 'linear');
         place(guideEl, 150, yPx(78), 900, 'linear');
@@ -2629,12 +2633,23 @@ function bringNewBouquet() {
         }, 700);
     }, 10900);
 
-    // "you deserve this" - and the new bouquet is there on that line
+    // he asks, and the answer decides the ending
     setTimeout(function () {
-        sayRight("these are yours.", 196, yPx(54), 0);
+        guideArt.src = HER_NORMAL;
+        askQ.innerHTML = 'want new ones?';
+        askY.style.transform = 'scale(1)';
+        askN.classList.remove('gone');
+        askN.style.transform = 'scale(1)';
+        askNote.classList.remove('on');
+        askEl.classList.add('on');
         AUD.voice('him');
     }, 11800);
 
+}
+
+function growSecondBouquet() {
+    sayRight("these are yours.", 196, yPx(54), 0);
+    AUD.voice('him');
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
     setTimeout(function () {
         S.gone = 0;
@@ -2685,7 +2700,7 @@ function bringNewBouquet() {
             step();
         }
         nextLine();
-    }, 12100);
+    }, 600);
 
     // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
     setTimeout(function () {
