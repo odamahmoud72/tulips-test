@@ -2523,6 +2523,7 @@ function startAct() {
 
 function shrinkYes() {
     if (saidYes) return;
+    if (!askEl.classList.contains('on')) return;
     saidYes = true;
     askY.style.transform = 'scale(1.12)';
     setTimeout(function () { askY.style.transform = 'scale(1)'; }, 220);
@@ -2533,6 +2534,7 @@ function shrinkYes() {
 
 function tapNo() {
     if (saidYes) return;
+    if (!askEl.classList.contains('on')) return;
     noTaps++;
     AUD.click();
     var s = 1 - noTaps * 0.2;
@@ -2742,9 +2744,7 @@ function growSecondBouquet() {
                 if (typeof doWilt === 'function') { doWilt(); } else { startAct(); }
             }, 600);
             if (which === '2') {
-                setTimeout(function () { shrinkYes(); }, 15200);
-                setTimeout(function () { shrinkYes(); }, 15900);
-                setTimeout(function () { shrinkYes(); }, 16600);
+                setTimeout(function () { shrinkYes(); }, 26500);
             }
         }, 5200);
     } catch (e) {}
