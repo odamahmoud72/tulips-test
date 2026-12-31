@@ -1,6 +1,6 @@
 
-@font-face{font-family:"ReeScript";src:url(font0.woff2) format("woff2");font-weight:400;font-style:normal;font-display:block;}
-.ded .ree{font-family:"ReeScript",Georgia,serif;font-style:normal;letter-spacing:.2px;}
+@font-face{font-family:"ReeScript";src:url(font3.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+.ded .ree{font-family:"ReeScript",Georgia,serif !important;font-style:normal !important;letter-spacing:.2px !important;}
 
 * { box-sizing: border-box; }
 html, body {
