@@ -2942,15 +2942,12 @@ function growSecondBouquet() {
    gets, at the same pace: the code typing, the wilt, the bin, the question, the
    second bouquet building over its seven seconds, then the closing lines. It
    answers YES the way she does, after the question has been up long enough to
-   read, so nothing has to be tapped to see the end. The plain URL is untouched
-   and still waits for the real countdown. ---- */
+   read, so nothing has to be tapped after START to see the end. The plain URL is
+   untouched and still waits for the real countdown. ---- */
 (function () {
     try {
         if (!FORCE_WILT) return;
-        setTimeout(function () {
-            var st = document.getElementById('start');
-            if (st && mode === 'intro') st.click();
-        }, 600);
+        // START is his to press: the intro waits, and the whole story runs from there
         var watch = setInterval(function () {
             if (saidYes) { clearInterval(watch); return; }
             if (!askEl.classList.contains('on')) return;
