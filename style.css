@@ -580,10 +580,11 @@ body {
 /* START pill: pinned in the empty band below the walking area, immune to the duplicated intro rules */
 .intro .start {
   position: fixed !important;
-  left: 50% !important;
-  top: 172px !important;
-  bottom: auto !important;
+  left: auto !important;
+  right: 18px !important;
+  bottom: 76px !important;
+  top: auto !important;
   margin: 0 !important;
-  transform: translateX(-50%) !important;
+  transform: none !important;
   z-index: 3;
 }
