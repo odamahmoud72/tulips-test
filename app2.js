@@ -2125,12 +2125,12 @@ function place(el, x, y, dur, ease) {
     var img = el.querySelector ? el.querySelector('img') : null;
     if (img && prev !== null && Math.abs(x - prev) > 2 && dur > 0) {
         var dir = x > prev ? 1 : -1;
-        img.style.setProperty('--lean', (dir * 4) + 'deg');
+        el.style.setProperty('--lean', (dir * 5) + 'deg');
         img.classList.add('moving');
         clearTimeout(img.__leanT);
         img.__leanT = setTimeout(function () {
             img.classList.remove('moving');
-            img.style.setProperty('--lean', '0deg');
+            el.style.setProperty('--lean', '0deg');
         }, dur + 60);
     }
     el.__px = x;
