@@ -2338,34 +2338,24 @@ function storyClearTimers() {
 function seqReset() {
     SEQ.gen++;
     HOLDS = 0;
-    resetStoryClock();
     SEQ.q.length = 0;
     SEQ.speechUntil = 0;
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
 }
-/* ---- the story clock ------------------------------------------------------------
-   Every step is scheduled in story time, not wall time. While a line is being read the
-   clock stops, so nothing runs on while someone is talking and nothing piles up to fire
-   in a burst the moment the line ends. The gaps the story was written with survive. */
-var CLK = { pausedAt: 0, lost: 0 };
-function storyNow() { return (CLK.pausedAt || Date.now()) - CLK.lost; }
-function pauseStoryClock() { if (!CLK.pausedAt) CLK.pausedAt = Date.now(); }
-function resumeStoryClock() {
-    if (CLK.pausedAt) { CLK.lost += Date.now() - CLK.pausedAt; CLK.pausedAt = 0; }
-}
-function resetStoryClock() { CLK.pausedAt = 0; CLK.lost = 0; }
-
+/* ---- the story queue ------------------------------------------------------------
+   Steps are scheduled on wall time with a speech gate: while a line is being read the
+   queue waits, and when the line ends the queue resumes. This is the version that runs
+   the whole story end to end; the pausing clock I tried drifted the later steps into
+   the future and froze the act, so it is gone. */
 function pump() {
-    if (CLK.pausedAt && HOLDS <= 0 && Date.now() - CLK.pausedAt > 2500) resumeStoryClock();
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
     if (!SEQ.q.length) return;
     SEQ.q.sort(function (a, b) { return a.due - b.due || a.n - b.n; });
     var next = SEQ.q[0];
-    var wait = Math.max(0, next.due - storyNow());
-    if (CLK.pausedAt) wait = Math.max(wait, 80);   // frozen: look again shortly
+    var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
     SEQ.timer = setTimeout(function () {
         SEQ.timer = null;
-        if (CLK.pausedAt) { pump(); return; }
+        if (Date.now() < SEQ.speechUntil) { pump(); return; }
         var item = SEQ.q.shift();
         if (!item) { pump(); return; }
         if (item.gen !== SEQ.gen) { pump(); return; }
@@ -2377,19 +2367,22 @@ function at(a, b) {
     var delay = (typeof a === 'number') ? a : b;
     var fn = (typeof a === 'function') ? a : b;
     if (typeof fn !== 'function') return;
-    SEQ.q.push({ due: storyNow() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
+    SEQ.q.push({ due: Date.now() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
     pump();
 }
 function sayHold(text) { return Math.max(2200, 90 * (text ? text.length : 0)); }
-var HOLDS = 0;   // how many lines are holding the clock, so it can never stay frozen
+var HOLDS = 0;
 function holdFor(text) {
-    var h = sayHold(text);
+    var h = sayHold(text), gen = SEQ.gen;
     HOLDS++;
-    pauseStoryClock();
+    SEQ.speechUntil = Math.max(SEQ.speechUntil, Date.now() + h);
+    pump();
     return new Promise(function (res) {
         setTimeout(function () {
             HOLDS--;
-            if (HOLDS <= 0) { HOLDS = 0; resumeStoryClock(); pump(); }
+            if (HOLDS < 0) HOLDS = 0;
+            if (HOLDS === 0) SEQ.speechUntil = 0;
+            pump();
             res(true);
         }, h);
     });
