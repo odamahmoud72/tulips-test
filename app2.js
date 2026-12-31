@@ -2518,17 +2518,8 @@ function startAct() {
         place(palEl, 214, yPx(58), 520, 'ease-out');
     }, 4760);
 
-    // the question
-    setTimeout(function () {
-        saidQuestion = true;
-        askQ.innerHTML = 'want new ones?';
-        askY.style.transform = 'scale(1)';
-        askN.classList.remove('gone');
-        askN.style.transform = 'scale(1)';
-        askNote.classList.remove('on');
-        askEl.classList.add('on');
-        AUD.voice('him');
-    }, 4700);
+    // the sequence: she cries, he asks, she answers, he laughs, she is annoyed, then he asks
+    setTimeout(function () { bringNewBouquet(); }, 4700);
 }
 
 function shrinkYes() {
