@@ -962,7 +962,7 @@ function typeLine(i, myGen) {
             setTimeout(function () { typeLine(i + 1, myGen); }, line.act ? 120 : 80);
             return;
         }
-        n++;
+        n = Math.min(text.length, n + 2);
         paint();
         var ch = text.charAt(n - 1);
         setTimeout(step, ch === ' ' ? 8 : 4 + Math.random() * 8);
