@@ -977,14 +977,14 @@ function typeLine(i, myGen) {
             if (old) old.remove();
             if (line.act) line.act();
             // a finished line stays on screen long enough to actually read it
-            var hold = line.act ? 1100 : Math.max(700, 420 + text.length * 26);
+            var hold = text.length ? Math.max(1000, 520 + text.length * 32) : 520;
             setTimeout(function () { typeLine(i + 1, myGen); }, hold);
             return;
         }
         n++;
         paint();
         var ch = text.charAt(n - 1);
-        setTimeout(step, ch === ' ' ? 8 : 4 + Math.random() * 8);
+        setTimeout(step, ch === ' ' ? 22 : 14 + Math.random() * 12);
     }
     setTimeout(step, 55);
 }
@@ -2191,6 +2191,7 @@ function bandBottom() {
 function yPx(pct) {
     if (mobileCol()) {
         var top80 = stageH() - 39 - 162;
+        if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
         return Math.max(0, top80 - (80 - pct) * 2.2);
     }
     var b = bandBottom() - 162;
@@ -2753,6 +2754,12 @@ function growSecondBouquet() {
     // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
     setTimeout(function () {
         hush();
+        if (mobileCol()) {
+            [guideEl, palEl].forEach(function (el) {
+                var m = /translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\)/.exec(el.style.transform || '');
+                if (m) place(el, parseFloat(m[1]), Math.max(0, parseFloat(m[2]) - 70), 700, 'ease-out');
+            });
+        }
         wordsEl.classList.add('is-in');
         panelEl.classList.add('is-collapsed');
     }, 14400);

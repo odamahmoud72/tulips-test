@@ -596,7 +596,7 @@ body {
 
 /* ---- phone: one vertical order that holds ---- */
 @media (max-width: 700px) {
-  .words { top: 58% !important; bottom: auto !important; }
+  .words { top: 88% !important; bottom: auto !important; }
   .wiltline { top: 45% !important; }
   .ded { padding: 0 14px !important; }
 }
