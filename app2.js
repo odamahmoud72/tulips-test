@@ -744,7 +744,9 @@ function render(dt) {
     }
     ctx.restore();
     if ((S.deadOn || 0) > 0.5) {
-        if ((S.basketOn || 0) > 0.5) { drawBinBack(ctx, 2, S.bx, S.by, S.bs); }
+        // the wilted bouquet goes into the wicker basket, drawn whole so nothing grey
+        // and half-finished is ever left standing on the stage
+        if ((S.basketOn || 0) > 0.5) { drawBasket(ctx, S.bx, S.by, S.bs); }
         ctx.save();
         ctx.translate(S.deadX, S.deadY);
         ctx.translate(50, 128); ctx.rotate(S.deadR); ctx.scale(S.deadS, S.deadS); ctx.translate(-50, -128);
@@ -758,7 +760,7 @@ function render(dt) {
         ctx.fillStyle = 'rgba(0,0,0,0.20)';
         ctx.beginPath(); ctx.ellipse(S.bx, S.by + 1, 40 * S.bs, 9 * S.bs, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawBinFront(ctx, 2, S.bx, S.by, S.bs);
+
     }
     if (bfOn) drawButterfly(ctx, S.clock || 0, S.wilt, false);
     if ((S.art || 0) < 0.5) { drawPetals(ctx, dt, S.wilt); } else { PETALS.length = 0; }
