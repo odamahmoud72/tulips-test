@@ -2184,7 +2184,7 @@ paintSnd();
 
 function stageH() { return stageEl.getBoundingClientRect().height || window.innerHeight; }
 /* the band a character can actually stand in: everything above the code panel when it is
-   up, and above the countdown when it is not. Characters are 146px tall, so a placement
+   up, and above the countdown when it is not. Characters are 132px tall, so a placement
    percentage maps the character's TOP inside (band - 162), which keeps feet on the band. */
 function mobileCol() { return window.innerWidth <= 700; }
 function bandBottom() {
@@ -2200,13 +2200,13 @@ function bandBottom() {
 }
 function yPx(pct) {
     if (mobileCol()) {
-        var top80 = stageH() - 39 - 146;
+        var top80 = stageH() - 39 - 132;
         var pr0 = panelRectY();
         if (pr0) top80 = Math.max(top80, pr0.bottom + CHAR_ANIM_MARGIN);
         if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
         return Math.max(0, clampCharY(top80 - (80 - pct) * 2.2, guideEl));
     }
-    var b = bandBottom() - 146;
+    var b = bandBottom() - 132;
     if (b < 80) b = 80;
     return b * pct / 80;
 }
@@ -2221,7 +2221,7 @@ function panelRectY() {
 function clampCharY(y, el) {
     var pr = panelRectY();
     if (!pr) return y;
-    var h = (el === palEl) ? 157 : 146;
+    var h = (el === palEl) ? 142 : 132;
     var below = pr.bottom + CHAR_ANIM_MARGIN;
     // if the whole character fits under the panel, keep it under; otherwise sit it above
     if (below + h <= stageH() - 4) return y < below ? below : y;
@@ -2405,7 +2405,7 @@ later(3200, function () {
     // she lands on the START button and hops on it, so it reads as hers to press
     var bb = (startBtn ? boxOf(startBtn) : null);
     var gx = bb ? Math.round(bb.l + bb.w / 2 - 33) : 22;
-    var gy = bb ? Math.round(bb.t - 146 + 6) : yPx(80);
+    var gy = bb ? Math.round(bb.t - 132 + 6) : yPx(80);
     guideEl.classList.add('on-btn');
     introEl.classList.add('make-room');
     place(guideEl, gx, gy, 900, 'ease-in-out');
