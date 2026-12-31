@@ -1977,14 +1977,14 @@ function drawSprite(cv, rows, pal, scale) {
         }
     }
 }
-document.getElementById('guideart').src = 'her-open4.png';
-document.getElementById('palart').src = 'him-open2.png';
+document.getElementById('guideart').src = 'her-open5.png';
+document.getElementById('palart').src = 'him-open3.png';
 var HER_NORMAL = document.getElementById('guideart').src;
-var HER_MAD = 'her-mad-open4.png';
-var HER_CRY = 'her-cry-open4.png';
-var HER_LAUGH = 'her-laugh3.png';
+var HER_MAD = 'her-mad-open5.png';
+var HER_CRY = 'her-cry-open5.png';
+var HER_LAUGH = 'her-laugh4.png';
 var HIM_NORMAL = document.getElementById('palart').src;
-var HIM_LAUGH = 'him-laugh2.png';
+var HIM_LAUGH = 'him-laugh3.png';
 
 var flyCv = document.getElementById('flyart');
 flyCv.width = 64; flyCv.height = 46;
