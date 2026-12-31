@@ -2465,17 +2465,14 @@ later(3200, function () {
     hush();
     guideArt.classList.remove('look');
     guideArt.classList.add('run');
-    // she lands on the START button and hops on it, so it reads as hers to press
-    var bb = (startBtn ? boxOf(startBtn) : null);
-    var gx = bb ? Math.round(bb.l + bb.w / 2 - 33) : 22;
-    var gy = bb ? Math.round(bb.t - 132 + 6) : yPx(80);
-    guideEl.classList.add('on-btn');
-    introEl.classList.add('make-room');
-    place(guideEl, gx, gy, 900, 'ease-in-out');
+    // she runs to the ground beside him and stays there, clear of the START button:
+    // no levitating over the button he has to press
+    guideEl.classList.remove('on-btn');
+    introEl.classList.remove('make-room');
+    place(guideEl, 84, yPx(80), 900, 'ease-in-out');
     AUD.walk(true);
     later(920, function () {
         guideArt.classList.remove('run');
-        guideArt.classList.add('bounce');
         AUD.walk(false);
     });
 });
