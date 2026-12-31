@@ -2066,6 +2066,22 @@ var palEl = document.getElementById('pal');
 var palArt = document.getElementById('palart');
 var flyEl = document.getElementById('fly');
 var bubbleEl = document.getElementById('bubble');
+/* ---------------------------------------------------------------- anchored bubbles
+   one bubble style: centred on the speaker's head, tail pointing at the head, fade only.
+   Injected from app2.js so it does not fight the page stylesheet. */
+(function () {
+    var st = document.createElement('style');
+    st.id = 'bubble-anchor';
+    st.textContent =
+        '.bubble.anch{max-width:160px !important;display:block !important;overflow:visible !important;' +
+        '-webkit-line-clamp:unset !important;transition:opacity .35s ease !important;will-change:transform;}' +
+        '.bubble.anch::after{display:none !important;}' +
+        '.bubble.anch .anch-tail{position:absolute;width:9px;height:9px;bottom:-5px;' +
+        'background:rgba(17,9,26,0.94);border-right:1px solid rgba(255,190,215,0.24);' +
+        'border-bottom:1px solid rgba(255,190,215,0.24);transform:rotate(45deg);pointer-events:none;}';
+    document.head.appendChild(st);
+})();
+
 var startBtn = document.querySelector('.start');
 
 /* --- tiny sound engine: Web Audio only, no files, silent until a tap --- */
@@ -2282,47 +2298,12 @@ function settle(el, dur) {
     el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y + 2) + 'px)';
     setTimeout(function () { place(el, x, y, 90, 'ease-out'); }, 80);
 }
-var BUB_LIFT = 16;
 function boxOf(el) {
     var r = el.getBoundingClientRect(), s = stageEl.getBoundingClientRect();
     return { l: r.left - s.left, t: r.top - s.top, w: r.width, h: r.height };
 }
 function bubbleFits(x, y, w, h, other) {
     return !(x < other.l + other.w && x + w > other.l && y < other.t + other.h && y + h > other.t);
-}
-function clampBubble(x, y) {
-    var w = bubbleEl.offsetWidth || 112, h = bubbleEl.offsetHeight || 38;
-    var pr = panelRectY(), i, cand, el, b;
-    // 1. never cover the code panel
-    if (pr && y + h > pr.top - 6 && y < pr.bottom + 6) {
-        var above = pr.top - 6 - h;
-        y = above >= 4 ? above : pr.bottom + 8;
-    }
-    // 2. stay inside the frame
-    y = Math.max(4, Math.min(y, stageH() - h - 4));
-    // 3. never cover the Start button while it is up
-    if (startBtn && introEl && !introEl.classList.contains('is-gone')) {
-        b = boxOf(startBtn);
-        if (!bubbleFits(x, y, w, h, b)) {
-            cand = b.t - h - 8;
-            y = cand >= 4 ? cand : b.t + b.h + 8;
-        }
-    }
-    // 4. never cover a face: lift it above the head, or drop it below the feet
-    for (i = 0; i < 2; i++) {
-        el = i ? palEl : guideEl;
-        if (!el || el.style.opacity === '0') continue;
-        b = boxOf(el);
-        if (b.h < 10) continue;
-        var head = { l: b.l, t: b.t, w: b.w, h: Math.min(58, b.h) };
-        if (!bubbleFits(x, y, w, h, head)) {
-            cand = b.t - h - 8;
-            if (cand >= 4 && (!pr || cand + h < pr.top - 4)) { y = cand; continue; }
-            cand = b.t + b.h + 6;
-            if (cand + h < stageH() - 4 && (!pr || cand > pr.bottom + 4)) y = cand;
-        }
-    }
-    return y;
 }
 // ---------------------------------------------------------------- the sequence clock
 // Every story step goes through at(). Nothing moves on while a line is still being read.
@@ -2365,81 +2346,98 @@ function holdFor(text) {
         setTimeout(function () { if (gen === SEQ.gen) res(true); }, h);
     });
 }
-function sayRight(text, x, y, dur) {
-    bubbleEl.classList.remove('below');
-    bubbleEl.classList.remove('tail-down');
-    bubbleEl.classList.add('rtail');
-    bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
-    bubbleEl.style.opacity = '1';
-    return holdFor(text);
+var HEAD_RATIO = {}, BUB_RAF = 0, BUB_TAIL = null, BUB_GEN = 0;
+/* the sprites have transparent padding above the hair, so a bubble placed off the image box
+   floats in the air. Measure the first opaque row once per image and use that as the head. */
+function primeHead(art) {
+    var src = art && (art.currentSrc || art.src);
+    if (!src || HEAD_RATIO[src] !== undefined) return;
+    HEAD_RATIO[src] = null;
+    var im = new Image();
+    im.onload = function () {
+        try {
+            var cv = document.createElement('canvas');
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            var cx = cv.getContext('2d');
+            cx.drawImage(im, 0, 0);
+            var d = cx.getImageData(0, 0, cv.width, cv.height).data, row = 0, y, x, any;
+            for (y = 0; y < cv.height; y++) {
+                any = false;
+                for (x = 0; x < cv.width; x++) { if (d[(y * cv.width + x) * 4 + 3] > 12) { any = true; break; } }
+                if (any) { row = y; break; }
+            }
+            HEAD_RATIO[src] = cv.height ? row / cv.height : 0;
+        } catch (e) { HEAD_RATIO[src] = 0; }
+    };
+    im.onerror = function () { HEAD_RATIO[src] = 0; };
+    im.src = src;
 }
-function say(text, x, y, dur) {
-    bubbleEl.classList.remove('below');
-    bubbleEl.classList.remove('tail-down');
-    bubbleEl.classList.remove('rtail');
-    bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
-    bubbleEl.style.opacity = '1';
-    return holdFor(text);
+function headOf(el) {
+    var art = (el === palEl) ? palArt : guideArt;
+    if (!art) return null;
+    primeHead(art);
+    var r = art.getBoundingClientRect(), s = stageEl.getBoundingClientRect();
+    var src = art.currentSrc || art.src;
+    var ratio = HEAD_RATIO[src];
+    if (ratio === null || ratio === undefined) ratio = 0.05;
+    return {
+        top: (r.top - s.top) + r.height * ratio,
+        cx: (r.left - s.left) + r.width / 2,
+        left: r.left - s.left,
+        right: r.right - s.left
+    };
 }
-function sayBelow(text, x, y, dur) {
-    bubbleEl.classList.remove('tail-down');
-    bubbleEl.classList.remove('rtail');
-    bubbleEl.classList.add('below');
-    bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
-    bubbleEl.style.opacity = '1';
-    return holdFor(text);
-}
-function sayAtHead(el, text) {
-    // a bubble that belongs to one character: over their head with the tail pointing down at it,
-    // or beside the head with the tail pointing across at it when the intro block is in the way
-    bubbleEl.classList.remove('below');
-    bubbleEl.classList.remove('rtail');
-    bubbleEl.classList.remove('tail-down');
-    bubbleEl.textContent = text;
-    bubbleEl.style.opacity = '0';
-    var s = stageEl.getBoundingClientRect();
-    var r = el.getBoundingClientRect();
-    var bw = bubbleEl.offsetWidth || 130, bh = bubbleEl.offsetHeight || 40;
-    var left = r.left - s.left, right = r.right - s.left, top = r.top - s.top;
-    var cx = left + r.width / 2;
-    function hits(y) {
-        var cands = [];
-        var pEl = document.querySelector('#intro p');
-        if (pEl && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(pEl));
-        if (startBtn && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(startBtn));
-        var pr = panelRectY();
-        if (pr && +getComputedStyle(panelEl).opacity > 0.05) cands.push({ l: 0, t: pr.top, w: s.width, h: pr.bottom - pr.top });
-        for (var i = 0; i < cands.length; i++) {
-            var c = cands[i];
-            if (c.w < 4 || c.h < 4) continue;
-            if (y + bh > c.t - 6 && y < c.t + c.h + 6) return true;
-        }
-        return false;
-    }
-    var y = Math.round(top - bh - 12), x, placed = false;
-    if (y >= 6 && !hits(y)) {
-        x = Math.round(cx - bw / 2);
-        bubbleEl.classList.add('tail-down');
-        placed = true;
-    } else {
-        // beside the head: right of them if the room is there, otherwise left
-        var yy = Math.round(top + 4);
-        if (right + 10 + bw <= s.width - 6 && !hits(yy)) { x = Math.round(right + 10); }
-        else if (left - 10 - bw >= 6 && !hits(yy)) { x = Math.round(left - 10 - bw); bubbleEl.classList.add('rtail'); }
-        else { x = Math.round(cx - bw / 2); y = Math.max(6, Math.min(y, s.height - bh - 6)); bubbleEl.classList.add('tail-down'); }
-        if (!bubbleEl.classList.contains('rtail')) y = yy; else y = yy;
-        placed = true;
-    }
-    x = Math.max(6, Math.min(x, Math.round(s.width - bw - 6)));
+function bubbleSeat(el) {
+    var h = headOf(el);
+    if (!h) return null;
+    var sw = stageEl.getBoundingClientRect().width;
+    var bw = bubbleEl.offsetWidth || 140, bh = bubbleEl.offsetHeight || 40;
+    var x = Math.round(h.cx - bw / 2);
+    x = Math.max(6, Math.min(x, Math.round(sw - bw - 6)));
+    var y = Math.round(h.top - bh - 6);
     y = Math.max(6, y);
-    place(bubbleEl, x, y, 0);
+    return { x: x, y: y, tail: Math.max(6, Math.min(Math.round(h.cx - x - 4.5), bw - 15)), w: bw, h: bh };
+}
+function stopBubbleFollow() { if (BUB_RAF) { cancelAnimationFrame(BUB_RAF); BUB_RAF = 0; } }
+function followHead(el, gen) {
+    stopBubbleFollow();
+    var tick = function () {
+        if (gen !== BUB_GEN) return;
+        var seat = bubbleSeat(el);
+        if (seat) {
+            bubbleEl.style.transform = 'translate(' + seat.x + 'px,' + seat.y + 'px)';
+            if (BUB_TAIL) BUB_TAIL.style.left = seat.tail + 'px';
+        }
+        BUB_RAF = requestAnimationFrame(tick);
+    };
+    tick();
+}
+/* the one way the story speaks: who is 'her' or 'him' */
+function showBubble(who, text) {
+    var el = (who === 'him') ? palEl : guideEl;
+    BUB_GEN++;
+    var gen = BUB_GEN;
+    bubbleEl.classList.add('anch');
+    bubbleEl.classList.remove('below', 'rtail', 'tail-down');
+    if (!BUB_TAIL) { BUB_TAIL = document.createElement('i'); BUB_TAIL.className = 'anch-tail'; }
+    if (BUB_TAIL.parentNode !== bubbleEl) bubbleEl.appendChild(BUB_TAIL);
+    bubbleEl.textContent = text;
+    if (BUB_TAIL.parentNode !== bubbleEl) bubbleEl.appendChild(BUB_TAIL);
+    bubbleEl.style.opacity = '0';
+    var seat = bubbleSeat(el);
+    if (seat) {
+        bubbleEl.style.transform = 'translate(' + seat.x + 'px,' + seat.y + 'px)';
+        BUB_TAIL.style.left = seat.tail + 'px';
+    }
     bubbleEl.style.opacity = '1';
+    followHead(el, gen);
     return holdFor(text);
 }
-function hush() { bubbleEl.style.opacity = '0'; }
+function sayRight(text) { return showBubble('him', text); }
+function say(text) { return showBubble('her', text); }
+function sayBelow(text) { return showBubble('him', text); }
+function sayAtHead(el, text) { return showBubble(el === palEl ? 'him' : 'her', text); }
+function hush() { BUB_GEN++; stopBubbleFollow(); bubbleEl.style.opacity = '0'; }
 function btnBox() {
     var b = startBtn ? startBtn.getBoundingClientRect() : null;
     if (b && b.width) return b;
