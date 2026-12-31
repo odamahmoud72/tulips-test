@@ -915,20 +915,11 @@ var LINES = [
     L(''),
     L('bouquet.babys_breath();', function () {
         tween(S, 'grow', 1.0, 1.8);
-        // his line, then she reacts to it growing, then he answers her: each one waits to be read
-        AUD.voice('him');
-        sayRight('All of this grew for you.', 196, yPx(54), 0).then(function () {
-            AUD.voice('her');
-            return say('no way. seriously?', 54, yPx(54), 0);
-        }).then(function () {
-            AUD.voice('him');
-            return sayRight('every single one.', 196, yPx(54), 0);
-        }).then(function () {
-            AUD.voice('him');
-            return sayRight('Take your time.', 196, yPx(54), 0);
-        });
+        at(function () { AUD.voice('him'); sayRight('All of this grew for you.'); }, 0);
+        at(function () { AUD.voice('her'); say('no way. seriously?'); }, 60);
+        at(function () { AUD.voice('him'); sayRight('every single one.'); }, 60);
+        at(function () { AUD.voice('him'); sayRight('Take your time.'); }, 60);
     }),
-    L(''),
     L('bouquet.petals.fall();', function () { petalsOn = true; }),
     L('')
 ];
@@ -1118,7 +1109,7 @@ function startWilt() {
 }
 
 function pastMoment() {
-    return FORCE_WILT || Date.now() >= TARGET;
+    return FORCE_WILT || params.has('full') || Date.now() >= TARGET;
 }
 
 // ------------------------------------------------------------------ countdown
@@ -2321,7 +2312,7 @@ function bubbleFits(x, y, w, h, other) {
 }
 // ---------------------------------------------------------------- the sequence clock
 // Every story step goes through at(). Nothing moves on while a line is still being read.
-var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0 };
+var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0, waitStarted: 0 };
 var STORY_TIMERS = [];
 function storyLater(a, b) {
     var ms = (typeof a === 'number') ? a : b;
@@ -2337,25 +2328,26 @@ function storyClearTimers() {
 }
 function seqReset() {
     SEQ.gen++;
-    HOLDS = 0;
     SEQ.q.length = 0;
     SEQ.speechUntil = 0;
+    SEQ.waitStarted = 0;
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
 }
-/* ---- the story queue ------------------------------------------------------------
-   Steps are scheduled on wall time with a speech gate: while a line is being read the
-   queue waits, and when the line ends the queue resumes. This is the version that runs
-   the whole story end to end; the pausing clock I tried drifted the later steps into
-   the future and froze the act, so it is gone. */
 function pump() {
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
-    if (!SEQ.q.length) return;
+    if (!SEQ.q.length) { SEQ.waitStarted = 0; return; }
     SEQ.q.sort(function (a, b) { return a.due - b.due || a.n - b.n; });
     var next = SEQ.q[0];
     var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
     SEQ.timer = setTimeout(function () {
         SEQ.timer = null;
-        if (Date.now() < SEQ.speechUntil) { pump(); return; }
+        var now0 = Date.now();
+        if (now0 < SEQ.speechUntil) { pump(); return; }
+        if (SEQ.waitStarted) {
+            var held = now0 - SEQ.waitStarted;
+            SEQ.waitStarted = 0;
+            if (held > 0) { for (var i = 0; i < SEQ.q.length; i++) { if (SEQ.q[i].born <= now0 - held) SEQ.q[i].due += held; } }
+        }
         var item = SEQ.q.shift();
         if (!item) { pump(); return; }
         if (item.gen !== SEQ.gen) { pump(); return; }
@@ -2367,24 +2359,17 @@ function at(a, b) {
     var delay = (typeof a === 'number') ? a : b;
     var fn = (typeof a === 'function') ? a : b;
     if (typeof fn !== 'function') return;
-    SEQ.q.push({ due: Date.now() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
+    SEQ.q.push({ due: Date.now() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length, born: Date.now() });
     pump();
 }
 function sayHold(text) { return Math.max(2200, 90 * (text ? text.length : 0)); }
-var HOLDS = 0;
 function holdFor(text) {
     var h = sayHold(text), gen = SEQ.gen;
-    HOLDS++;
-    SEQ.speechUntil = Math.max(SEQ.speechUntil, Date.now() + h);
+    SEQ.speechUntil = Date.now() + h;
+    if (!SEQ.waitStarted) SEQ.waitStarted = Date.now();
     pump();
     return new Promise(function (res) {
-        setTimeout(function () {
-            HOLDS--;
-            if (HOLDS < 0) HOLDS = 0;
-            if (HOLDS === 0) SEQ.speechUntil = 0;
-            pump();
-            res(true);
-        }, h);
+        setTimeout(function () { if (gen === SEQ.gen) res(true); }, h);
     });
 }
 var HEAD_RATIO = {}, BUB_RAF = 0, BUB_TAIL = null, BUB_GEN = 0;
