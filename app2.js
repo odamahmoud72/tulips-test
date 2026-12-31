@@ -2322,27 +2322,38 @@ function storyClearTimers() {
 }
 function seqReset() {
     SEQ.gen++;
+    HOLDS = 0;
+    resetStoryClock();
     SEQ.q.length = 0;
     SEQ.speechUntil = 0;
     storyClearTimers();
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
 }
+/* ---- the story clock ------------------------------------------------------------
+   Every step is scheduled in story time, not wall time. While a line is being read the
+   clock stops, so nothing runs on while someone is talking and nothing piles up to fire
+   in a burst the moment the line ends. The gaps the story was written with survive. */
+var CLK = { pausedAt: 0, lost: 0 };
+function storyNow() { return (CLK.pausedAt || Date.now()) - CLK.lost; }
+function pauseStoryClock() { if (!CLK.pausedAt) CLK.pausedAt = Date.now(); }
+function resumeStoryClock() {
+    if (CLK.pausedAt) { CLK.lost += Date.now() - CLK.pausedAt; CLK.pausedAt = 0; }
+}
+function resetStoryClock() { CLK.pausedAt = 0; CLK.lost = 0; }
+
 function pump() {
+    if (CLK.pausedAt && HOLDS <= 0 && Date.now() - CLK.pausedAt > 2500) resumeStoryClock();
     if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
     if (!SEQ.q.length) return;
     SEQ.q.sort(function (a, b) { return a.due - b.due || a.n - b.n; });
     var next = SEQ.q[0];
-    var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
+    var wait = Math.max(0, next.due - storyNow());
+    if (CLK.pausedAt) wait = Math.max(wait, 80);   // frozen: look again shortly
     SEQ.timer = setTimeout(function () {
         SEQ.timer = null;
-        if (Date.now() < SEQ.speechUntil) { pump(); return; }
-        var now = Date.now();
+        if (CLK.pausedAt) { pump(); return; }
         var item = SEQ.q.shift();
         if (!item) { pump(); return; }
-        // a step held up by a line being read must not drag the queue with it: rebase the
-        // remaining steps by the lateness, so the gaps between them survive the pause
-        var late = now - item.due;
-        if (late > 250) { for (var i = 0; i < SEQ.q.length; i++) { SEQ.q[i].due += late; } }
         if (item.gen !== SEQ.gen) { pump(); return; }
         try { item.fn(); } catch (e) {}
         pump();
@@ -2352,16 +2363,21 @@ function at(a, b) {
     var delay = (typeof a === 'number') ? a : b;
     var fn = (typeof a === 'function') ? a : b;
     if (typeof fn !== 'function') return;
-    SEQ.q.push({ due: Date.now() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
+    SEQ.q.push({ due: storyNow() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
     pump();
 }
 function sayHold(text) { return Math.max(2200, 90 * (text ? text.length : 0)); }
+var HOLDS = 0;   // how many lines are holding the clock, so it can never stay frozen
 function holdFor(text) {
-    var h = sayHold(text), gen = SEQ.gen;
-    SEQ.speechUntil = Date.now() + h;
-    pump();
+    var h = sayHold(text);
+    HOLDS++;
+    pauseStoryClock();
     return new Promise(function (res) {
-        setTimeout(function () { if (gen === SEQ.gen) res(true); }, h);
+        setTimeout(function () {
+            HOLDS--;
+            if (HOLDS <= 0) { HOLDS = 0; resumeStoryClock(); pump(); }
+            res(true);
+        }, h);
     });
 }
 var HEAD_RATIO = {}, BUB_RAF = 0, BUB_TAIL = null, BUB_GEN = 0;
@@ -2426,6 +2442,10 @@ function followHead(el, gen) {
     stopBubbleFollow();
     var tick = function () {
         if (gen !== BUB_GEN) return;
+        // if the speaker is not on screen, their bubble must not hang there alone
+        var op = el.style.opacity === '' ? 1 : parseFloat(el.style.opacity);
+        if (!(op > 0.05)) { bubbleEl.style.opacity = '0'; BUB_RAF = requestAnimationFrame(tick); return; }
+        bubbleEl.style.opacity = '1';
         var seat = bubbleSeat(el);
         if (seat) {
             bubbleEl.style.transform = 'translate(' + seat.x + 'px,' + seat.y + 'px)';
@@ -2551,14 +2571,16 @@ later(9500, function () {
     setTimeout(function () { place(guideEl, 430, yPx(66), 1050, 'ease-in'); }, 190);
 });
 
-// 6. settle: button alone, waiting
+// 6. settle: the button waits for him, and both of them stay on the stage
 later(10800, function () {
-    palEl.style.opacity = '0';
-    guideEl.style.opacity = '0';
     palArt.classList.remove('run');
     guideArt.classList.remove('run');
     if (startBtn) startBtn.classList.add('pulse');
     AUD.walk(false);
+    palEl.style.opacity = '1';
+    guideEl.style.opacity = '1';
+    place(guideEl, 84, yPx(80), 700, 'ease-out');
+    place(palEl, 246, yPx(80), 700, 'ease-out');
 });
 
 startEl.addEventListener('click', function () {
