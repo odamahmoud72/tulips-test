@@ -931,6 +931,11 @@ function htmlUpTo(toks, n) {
 // ------------------------------------------------------------------- the DOM
 var codeEl = document.getElementById('code');
 var panelEl = document.getElementById('panel');
+// the characters are re-seated whenever the panel opens, closes, collapses or the page resizes
+if (panelEl && window.MutationObserver) {
+    new MutationObserver(function () { setTimeout(reclampChars, 0); })
+        .observe(panelEl, { attributes: true, attributeFilter: ['class', 'style'] });
+}
 var introEl = document.getElementById('intro');
 var wordsEl = document.getElementById('words');
 var dedEl = document.getElementById('ded');
@@ -1006,6 +1011,7 @@ function startSequence() {
 }
 
 function resetAll() {
+    seqReset();
     var i;
     S.wrap = 0; S.baby = 0; S.leaves = 0; S.bloom = 0; S.wilt = 0; S.grow = 0;
     for (i = 0; i < S.stems.length; i++) S.stems[i] = 0;
@@ -1075,11 +1081,11 @@ function startWilt() {
         wl.innerHTML = "Tulips don't die when they droop. They just go deeper.<br>This isn't an ending. It's the deeper part.";
         wl.classList.add('is-in');
     }
-    setTimeout(function () {
+    at(function () {
         panelEl.classList.remove('is-in');
         panelEl.setAttribute('aria-hidden', 'true');
     }, 900);
-    setTimeout(function () { dedEl.classList.remove('is-in'); }, 1200);
+    at(function () { dedEl.classList.remove('is-in'); }, 1200);
 }
 
 function pastMoment() {
@@ -1124,6 +1130,7 @@ function boot() {
     setInterval(tickClock, 500);
 
     startEl.addEventListener('click', function () {
+        seqReset();
         introEl.classList.add('is-gone');
         panelEl.classList.add('is-in');
         panelEl.setAttribute('aria-hidden', 'false');
@@ -1132,6 +1139,7 @@ function boot() {
     });
 
     skipEl.addEventListener('click', function () {
+        seqReset();
         if (mode === 'typing') { jumpToEnd(); return; }
         resetAll();
         setTimeout(function () {
@@ -1143,8 +1151,8 @@ function boot() {
         }, 60);
     });
 
-    window.addEventListener('resize', function () { layout(); });
-    window.addEventListener('orientationchange', function () { setTimeout(layout, 120); });
+    window.addEventListener('resize', function () { layout(); reclampChars(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { layout(); reclampChars(); }, 120); });
 }
 
 // ------------------------------------------- the moment she first opened it
@@ -2191,14 +2199,43 @@ function bandBottom() {
 function yPx(pct) {
     if (mobileCol()) {
         var top80 = stageH() - 39 - 162;
+        var pr0 = panelRectY();
+        if (pr0) top80 = Math.max(top80, pr0.bottom + CHAR_ANIM_MARGIN);
         if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
-        return Math.max(0, top80 - (80 - pct) * 2.2);
+        return Math.max(0, clampCharY(top80 - (80 - pct) * 2.2));
     }
     var b = bandBottom() - 162;
     if (b < 80) b = 80;
     return b * pct / 80;
 }
+var CHAR_ANIM_MARGIN = 16;   // the bounce dips 15px above the sprite box
+var CHAR_LAST = {};
+function panelRectY() {
+    var p = document.getElementById('panel');
+    if (!p || !p.classList.contains('is-in')) return null;
+    var r = p.getBoundingClientRect(), t = stageEl.getBoundingClientRect().top;
+    return { top: r.top - t, bottom: r.bottom - t };
+}
+function clampCharY(y) {
+    var pr = panelRectY();
+    if (!pr) return y;
+    var need = pr.bottom + CHAR_ANIM_MARGIN;
+    return y < need ? need : y;
+}
+function reclampChars() {
+    var k, el, p;
+    for (k in CHAR_LAST) {
+        if (!CHAR_LAST.hasOwnProperty(k)) continue;
+        el = k === 'guide' ? guideEl : palEl;
+        p = CHAR_LAST[k];
+        if (el && p) place(el, p.x, p.y, 0, 'linear');
+    }
+}
 function place(el, x, y, dur, ease) {
+    if (el && (el === guideEl || el === palEl)) {
+        y = clampCharY(y);
+        CHAR_LAST[el === guideEl ? 'guide' : 'pal'] = { x: x, y: y };
+    }
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
     el.style.transitionTimingFunction = (ease || 'cubic-bezier(.4,0,.25,1)') + ', ease';
     el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
@@ -2213,35 +2250,111 @@ function settle(el, dur) {
     setTimeout(function () { place(el, x, y, 90, 'ease-out'); }, 80);
 }
 var BUB_LIFT = 16;
-function clampBubbleY(y) {
-    if (!mobileCol()) return y;
-    var p = document.getElementById('panel');
-    if (p && p.classList.contains('is-in') && !p.classList.contains('is-collapsed')) {
-        var t = stageEl.getBoundingClientRect().top;
-        return Math.max(y, p.getBoundingClientRect().bottom - t + 6);
+function boxOf(el) {
+    var r = el.getBoundingClientRect(), s = stageEl.getBoundingClientRect();
+    return { l: r.left - s.left, t: r.top - s.top, w: r.width, h: r.height };
+}
+function bubbleFits(x, y, w, h, other) {
+    return !(x < other.l + other.w && x + w > other.l && y < other.t + other.h && y + h > other.t);
+}
+function clampBubble(x, y) {
+    var w = bubbleEl.offsetWidth || 112, h = bubbleEl.offsetHeight || 38;
+    var pr = panelRectY(), i, cand, el, b;
+    // 1. never cover the code panel
+    if (pr && y + h > pr.top - 6 && y < pr.bottom + 6) {
+        var above = pr.top - 6 - h;
+        y = above >= 4 ? above : pr.bottom + 8;
+    }
+    // 2. stay inside the frame
+    y = Math.max(4, Math.min(y, stageH() - h - 4));
+    // 3. never cover the Start button while it is up
+    if (startBtn && introEl && !introEl.classList.contains('is-gone')) {
+        b = boxOf(startBtn);
+        if (!bubbleFits(x, y, w, h, b)) {
+            cand = b.t - h - 8;
+            y = cand >= 4 ? cand : b.t + b.h + 8;
+        }
+    }
+    // 4. never cover a face: lift it above the head, or drop it below the feet
+    for (i = 0; i < 2; i++) {
+        el = i ? palEl : guideEl;
+        if (!el || el.style.opacity === '0') continue;
+        b = boxOf(el);
+        if (b.h < 10) continue;
+        var head = { l: b.l, t: b.t, w: b.w, h: Math.min(58, b.h) };
+        if (!bubbleFits(x, y, w, h, head)) {
+            cand = b.t - h - 8;
+            if (cand >= 4 && (!pr || cand + h < pr.top - 4)) { y = cand; continue; }
+            cand = b.t + b.h + 6;
+            if (cand + h < stageH() - 4 && (!pr || cand > pr.bottom + 4)) y = cand;
+        }
     }
     return y;
+}
+// ---------------------------------------------------------------- the sequence clock
+// Every story step goes through at(). Nothing moves on while a line is still being read.
+var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0 };
+function seqReset() {
+    SEQ.gen++;
+    SEQ.q.length = 0;
+    SEQ.speechUntil = 0;
+    if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
+}
+function pump() {
+    if (SEQ.timer) { clearTimeout(SEQ.timer); SEQ.timer = null; }
+    if (!SEQ.q.length) return;
+    SEQ.q.sort(function (a, b) { return a.due - b.due || a.n - b.n; });
+    var next = SEQ.q[0];
+    var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
+    SEQ.timer = setTimeout(function () {
+        SEQ.timer = null;
+        if (Date.now() < SEQ.speechUntil) { pump(); return; }
+        var item = SEQ.q.shift();
+        if (!item) { pump(); return; }
+        if (item.gen !== SEQ.gen) { pump(); return; }
+        try { item.fn(); } catch (e) {}
+        pump();
+    }, wait);
+}
+function at(a, b) {
+    var delay = (typeof a === 'number') ? a : b;
+    var fn = (typeof a === 'function') ? a : b;
+    if (typeof fn !== 'function') return;
+    SEQ.q.push({ due: Date.now() + Math.max(0, delay || 0), fn: fn, gen: SEQ.gen, n: SEQ.q.length });
+    pump();
+}
+function sayHold(text) { return Math.max(2200, 90 * (text ? text.length : 0)); }
+function holdFor(text) {
+    var h = sayHold(text), gen = SEQ.gen;
+    SEQ.speechUntil = Date.now() + h;
+    pump();
+    return new Promise(function (res) {
+        setTimeout(function () { if (gen === SEQ.gen) res(true); }, h);
+    });
 }
 function sayRight(text, x, y, dur) {
     bubbleEl.classList.remove('below');
     bubbleEl.classList.add('rtail');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
+    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
+    return holdFor(text);
 }
 function say(text, x, y, dur) {
     bubbleEl.classList.remove('below');
     bubbleEl.classList.remove('rtail');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
+    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
+    return holdFor(text);
 }
 function sayBelow(text, x, y, dur) {
     bubbleEl.classList.remove('rtail');
     bubbleEl.classList.add('below');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
+    place(bubbleEl, x, clampBubble(x, y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
+    return holdFor(text);
 }
 function hush() { bubbleEl.style.opacity = '0'; }
 function btnBox() {
@@ -2251,7 +2364,7 @@ function btnBox() {
 }
 
 var story = [];
-function later(ms, fn) { story.push(setTimeout(fn, ms)); }
+function later(ms, fn) { at(ms, fn); }
 var storyOver = false;
 
 place(guideEl, 26, yPx(80), 0);
@@ -2341,6 +2454,7 @@ later(10800, function () {
 });
 
 startEl.addEventListener('click', function () {
+    seqReset();
     storyOver = true;
     AUD.unlock();
     AUD.click();
@@ -2384,17 +2498,17 @@ function doWilt() {
     if (wiltStarted) return;
     wiltPending = false;
     _startWilt();
-    setTimeout(function () { startAct(); }, 3400);
-    setTimeout(function () {
+    at(function () { startAct(); }, 3400);
+    at(function () {
         guideEl.style.opacity = '1';
         place(guideEl, 26, yPx(81.5), 320, 'ease-out');
         guideArt.classList.add('run');
         AUD.walk(true);
-        setTimeout(function () { place(guideEl, 14, yPx(81.5), 1250, 'ease-out'); }, 60);
-        setTimeout(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
-        setTimeout(function () { say('Take your time.', 90, yPx(80.5), 0); AUD.voice('her'); }, 1650);
+        at(function () { place(guideEl, 14, yPx(81.5), 1250, 'ease-out'); }, 60);
+        at(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
+        at(function () { say('Take your time.', 90, yPx(80.5), 0); AUD.voice('her'); }, 1650);
     }, 2400);
-    setTimeout(function () { hush(); }, 16000);
+    at(function () { hush(); }, 16000);
 }
 startWilt = function () {
     if (wiltStarted || wiltPending) return;
@@ -2470,7 +2584,7 @@ function startAct() {
     layoutBasket();
     place(guideEl, 42, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
     place(palEl, 256, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
-    setTimeout(function () { settle(guideEl); settle(palEl); }, 700);
+    at(function () { settle(guideEl); settle(palEl); }, 700);
     S.basketOn = 0; S.bx = basketX; S.by = basketY; S.bs = basketS;
 
     // he walks in and stops by the dead bouquet
@@ -2478,27 +2592,27 @@ function startAct() {
     place(palEl, 296, yPx(80), 420, 'ease-in');
     palArt.classList.add('run');
     AUD.walk(true);
-    setTimeout(function () { place(palEl, 214, yPx(80), 1400, 'ease-out'); }, 60);
-    setTimeout(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1500);
+    at(function () { place(palEl, 214, yPx(80), 1400, 'ease-out'); }, 60);
+    at(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1500);
 
-    setTimeout(function () {
+    at(function () {
         guideArt.src = HER_CRY;
         sayRight("you don't deserve this bouquet", 8, yPx(72), 0);
         AUD.voice('him');
-        setTimeout(function () { hush(); }, 1200);
-        setTimeout(function () { guideEl.classList.remove('flush'); }, 1400);
+        at(function () { hush(); }, 1200);
+        at(function () { guideEl.classList.remove('flush'); }, 1400);
     }, 1200);
 
     // he lifts it off the stand
-    setTimeout(function () {
+    at(function () {
         tween(S, 'bqY', -9, 0.45);
         tween(S, 'bqR', -0.06, 0.45);
         AUD.huff();
     }, 2300);
 
     // he runs in fast, cuts the bouquet, carries it off and dumps it in the wire bin
-    setTimeout(function () { guideArt.src = HER_NORMAL; }, 700);
-    setTimeout(function () {
+    at(function () { guideArt.src = HER_NORMAL; }, 700);
+    at(function () {
         hush();
         palArt.classList.add('run');
         AUD.walk(true);
@@ -2506,15 +2620,15 @@ function startAct() {
     }, 3000);
 
     // the cut
-    setTimeout(function () {
+    at(function () {
         AUD.huff(); AUD.huff();
         tween(S, 'bqR', -0.09, 0.12);
-        setTimeout(function () { tween(S, 'bqR', 0.02, 0.16); }, 130);
+        at(function () { tween(S, 'bqR', 0.02, 0.16); }, 130);
         guideEl.classList.add('flush');
     }, 3300);
 
     // he lifts it
-    setTimeout(function () {
+    at(function () {
         AUD.walk(false);
         palArt.classList.remove('run');
         tween(S, 'bqY', -18, 0.30);
@@ -2522,7 +2636,7 @@ function startAct() {
     }, 3700);
 
     // and carries it to the bin
-    setTimeout(function () {
+    at(function () {
         palArt.classList.add('run');
         AUD.walk(true);
         place(palEl, 108, yPx(80), 420, 'linear');
@@ -2536,7 +2650,7 @@ function startAct() {
     }, 4100);
 
     // it goes in the bin, and the stand is left empty
-    setTimeout(function () {
+    at(function () {
         AUD.pop();
         palArt.classList.remove('run');
         AUD.walk(false);
@@ -2548,12 +2662,12 @@ function startAct() {
     }, 4560);
 
     // he steps back out of the way
-    setTimeout(function () {
+    at(function () {
         place(palEl, 214, yPx(58), 520, 'ease-out');
     }, 4760);
 
     // the sequence: she cries, he asks, she answers, he laughs, she is annoyed, then he asks
-    setTimeout(function () { bringNewBouquet(); }, 4700);
+    at(function () { bringNewBouquet(); }, 4700);
 }
 
 function shrinkYes() {
@@ -2561,10 +2675,10 @@ function shrinkYes() {
     if (!askEl.classList.contains('on')) return;
     saidYes = true;
     askY.style.transform = 'scale(1.12)';
-    setTimeout(function () { askY.style.transform = 'scale(1)'; }, 220);
+    at(function () { askY.style.transform = 'scale(1)'; }, 220);
     AUD.pop();
-    setTimeout(function () { askEl.classList.remove('on'); }, 260);
-    setTimeout(function () { growSecondBouquet(); }, 900);
+    at(function () { askEl.classList.remove('on'); }, 260);
+    at(function () { growSecondBouquet(); }, 900);
 }
 
 function tapNo() {
@@ -2596,41 +2710,41 @@ function bringNewBouquet() {
     hush();
 
     // she cries
-    setTimeout(function () {
+    at(function () {
         guideArt.src = HER_CRY;
         guideEl.classList.add('flush');
         AUD.voice('her');
     }, 400);
 
     // he startles and asks
-    setTimeout(function () {
+    at(function () {
         sayRight("what's wrong?", 196, yPx(54), 0);
         AUD.voice('him');
     }, 1500);
 
     // she brushes it off
-    setTimeout(function () {
+    at(function () {
         hush();
-        setTimeout(function () {
+        at(function () {
             say("nothing, my eye just hurts", 54, yPx(54), 0);
             AUD.voice('her');
         }, 220);
     }, 3200);
 
     // he laughs at her answer
-    setTimeout(function () {
+    at(function () {
         hush();
         palArt.src = HIM_LAUGH;
         palArt.classList.add('bounce');
         AUD.pop(); AUD.voice('him');
-        setTimeout(function () { AUD.pop(); }, 260);
-        setTimeout(function () { palArt.classList.remove('bounce'); }, 700);
-        setTimeout(function () { palArt.src = HIM_NORMAL; }, 1900);
+        at(function () { AUD.pop(); }, 260);
+        at(function () { palArt.classList.remove('bounce'); }, 700);
+        at(function () { palArt.src = HIM_NORMAL; }, 1900);
     }, 5200);
 
     // the chase: she runs after him all over the page
-    setTimeout(function () { guideArt.src = HER_NORMAL; }, 700);
-    setTimeout(function () {
+    at(function () { guideArt.src = HER_NORMAL; }, 700);
+    at(function () {
         hush();
         palArt.classList.add('run');
         guideArt.classList.add('run');
@@ -2642,26 +2756,26 @@ function bringNewBouquet() {
         place(guideEl, 150, yPx(78), 900, 'linear');
     }, 6600);
 
-    setTimeout(function () {
+    at(function () {
         place(palEl, 300, yPx(78), 800, 'ease-in-out');
         place(guideEl, 158, yPx(78), 850, 'ease-in-out');
     }, 7500);
 
-    setTimeout(function () {
+    at(function () {
         place(palEl, 34, yPx(78), 900, 'ease-in-out');
         place(guideEl, 176, yPx(78), 950, 'ease-in-out');
     }, 8400);
 
-    setTimeout(function () {
+    at(function () {
         place(palEl, 306, yPx(78), 950, 'ease-in-out');
         place(guideEl, 168, yPx(78), 1000, 'ease-in-out');
     }, 9400);
 
     // he stops her
-    setTimeout(function () {
+    at(function () {
         place(palEl, 214, yPx(58), 700, 'ease-out');
         place(guideEl, 90, yPx(58), 700, 'ease-out');
-        setTimeout(function () {
+        at(function () {
             palArt.classList.remove('run');
             guideArt.classList.remove('run');
             AUD.walk(false);
@@ -2669,14 +2783,14 @@ function bringNewBouquet() {
     }, 10900);
 
     // he stops her and says the line that turns it around
-    setTimeout(function () {
+    at(function () {
         sayRight('you deserve this', 196, yPx(54), 0);
         AUD.voice('him');
-        setTimeout(function () { hush(); }, 2500);
+        at(function () { hush(); }, 2500);
     }, 11500);
 
     // he asks, and the answer decides the ending
-    setTimeout(function () {
+    at(function () {
         guideArt.src = HER_NORMAL;
         askQ.innerHTML = 'want new ones?';
         askY.style.transform = 'scale(1)';
@@ -2700,7 +2814,7 @@ function growSecondBouquet() {
     sayRight("these are yours.", 196, yPx(54), 0);
     AUD.voice('him');
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
-    setTimeout(function () {
+    at(function () {
         S.gone = 0;
         S.bqX = 0; S.bqY = -62; S.bqR = 0; S.bqS = 0.72;
         S.art = 1;
@@ -2722,7 +2836,7 @@ function growSecondBouquet() {
         var ri = 0;
         function nextLine() {
             if (ri >= rows.length) {
-                setTimeout(function () {
+                at(function () {
                     panelEl.classList.remove('is-in');
                     panelEl.setAttribute('aria-hidden', 'true');
                     panelEl.style.display = 'none';
@@ -2743,8 +2857,8 @@ function growSecondBouquet() {
             function paint() { tx.textContent = text.slice(0, n); codeEl.scrollTop = codeEl.scrollHeight; }
             paint();
             function step() {
-                if (n >= text.length) { if (r[1]) r[1](); setTimeout(nextLine, 30); return; }
-                n++; paint(); setTimeout(step, 4);
+                if (n >= text.length) { if (r[1]) r[1](); at(nextLine, 30); return; }
+                n++; paint(); at(step, 4);
             }
             step();
         }
@@ -2752,7 +2866,7 @@ function growSecondBouquet() {
     }, 600);
 
     // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
-    setTimeout(function () {
+    at(function () {
         hush();
         if (mobileCol()) {
             [guideEl, palEl].forEach(function (el) {
@@ -2764,28 +2878,28 @@ function growSecondBouquet() {
         panelEl.classList.add('is-collapsed');
     }, 14400);
     // after the lines: a butterfly drifts in and she runs after it
-    setTimeout(function () {
+    at(function () {
         flyEl.style.opacity = '1';
         place(flyEl, -40, yPx(72), 0);
         place(flyEl, 150, yPx(71), 1600, 'ease-out');
         guideArt.classList.add('look');
     }, 15800);
-    setTimeout(function () {
+    at(function () {
         guideArt.classList.remove('look');
         guideArt.classList.add('run');
         AUD.walk(true);
         place(flyEl, 300, yPx(70), 2000, 'ease-in-out');
         place(guideEl, 214, yPx(80), 2000, 'ease-in-out');
     }, 17400);
-    setTimeout(function () {
+    at(function () {
         place(flyEl, 410, yPx(66), 900, 'ease-out');
         guideArt.classList.remove('run');
         AUD.walk(false);
         place(guideEl, 200, yPx(80), 500, 'ease-out');
     }, 19500);
-    setTimeout(function () { flyEl.style.opacity = '0'; }, 20300);
+    at(function () { flyEl.style.opacity = '0'; }, 20300);
     // and she comes back to her own slot, side by side with him, for the last frame
-    setTimeout(function () {
+    at(function () {
         guideArt.classList.remove('run', 'look');
         AUD.walk(false);
         place(guideEl, 90, yPx(58), 700, 'ease-out');
