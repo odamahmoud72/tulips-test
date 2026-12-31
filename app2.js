@@ -3061,7 +3061,10 @@ function growSecondBouquet() {
             var st = stageEl.getBoundingClientRect();
             var wr = wordsEl.getBoundingClientRect();
             if (wr.height >= 8) {
-                var feet = (wr.top - st.top) - 8;
+                // offsetTop is the text's laid-out position: it does not move while the
+                // block is still animating, so the seat does not chase a moving box
+                var laid = wordsEl.offsetTop;
+                var feet = (laid > 0 ? laid : (wr.top - st.top)) - 8;
                 var pw = palEl.getBoundingClientRect().width;
                 place(guideEl, 10, Math.round(feet - charH(guideEl)), 220, 'ease-out');
                 place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 220, 'ease-out');
