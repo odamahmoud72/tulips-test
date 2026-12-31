@@ -597,7 +597,7 @@ body {
 /* ---- phone: one vertical order that holds ---- */
 @media (max-width: 700px) {
   .words { top: 85% !important; bottom: auto !important; }
-  .wiltline { top: 45% !important; }
+  .wiltline { top: 52% !important; }
   .ded { padding: 0 14px !important; }
 }
 /* short phones: the dedication line keeps a clear right margin so his sprite never

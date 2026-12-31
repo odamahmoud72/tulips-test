@@ -1075,17 +1075,19 @@ function startWilt() {
     hush();
     var wl1 = document.getElementById('wiltline');
     if (wl1) wl1.classList.remove('is-in');
-    // wilt line: Oda's copy, fades in as the wilt tween starts and stays
+    // clear the old layer before the new one draws: the dedication and the code panel leave
+    // at once and quickly, so nothing is left in the band the wilt text is about to take
+    dedEl.style.transition = 'opacity .18s ease';
+    dedEl.classList.remove('is-in');
+    panelEl.style.transition = 'opacity .2s ease, transform .2s ease';
+    panelEl.classList.remove('is-in');
+    panelEl.setAttribute('aria-hidden', 'true');
+    // then the wilt line comes in, in its own band below where the dedication sat
     var wl = document.getElementById('wiltline');
     if (wl) {
         wl.innerHTML = "Tulips don't die when they droop. They just go deeper.<br>This isn't an ending. It's the deeper part.";
-        wl.classList.add('is-in');
+        at(function () { wl.classList.add('is-in'); }, 420);
     }
-    at(function () {
-        panelEl.classList.remove('is-in');
-        panelEl.setAttribute('aria-hidden', 'true');
-    }, 900);
-    at(function () { dedEl.classList.remove('is-in'); }, 1200);
 }
 
 function pastMoment() {
