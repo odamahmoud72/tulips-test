@@ -3,7 +3,7 @@
 'use strict';
 
 // ---------------------------------------------------------------- constants
-var TARGET = Date.parse('2027-01-01T00:01:00+02:00'); // 1 January, 00:01, Cairo
+var TARGET = Date.parse('2027-01-01T00:00:00+02:00'); // 1 January, midnight, Cairo: the zero lands on the new year
 var params = new URLSearchParams(location.search);
 var FORCE_WILT = params.has('wilt');
 var PIX = 2;            // css pixels per art pixel
