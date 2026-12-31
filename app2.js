@@ -2395,7 +2395,7 @@ function sayAtHead(el, text) {
         if (pEl && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(pEl));
         if (startBtn && introEl && !introEl.classList.contains('is-gone')) cands.push(boxOf(startBtn));
         var pr = panelRectY();
-        if (pr) cands.push({ l: 0, t: pr.top, w: s.width, h: pr.bottom - pr.top });
+        if (pr && +getComputedStyle(panelEl).opacity > 0.05) cands.push({ l: 0, t: pr.top, w: s.width, h: pr.bottom - pr.top });
         for (var i = 0; i < cands.length; i++) {
             var c = cands[i];
             if (c.w < 4 || c.h < 4) continue;
@@ -2670,7 +2670,7 @@ function startAct() {
 
     at(function () {
         guideArt.src = HER_CRY;
-        sayRight("you don't deserve this bouquet", 120, yPx(72), 0);
+        sayAtHead(palEl, "you don't deserve this bouquet");
         AUD.voice('him');
         at(function () { hush(); }, 1200);
         at(function () { guideEl.classList.remove('flush'); }, 1400);
