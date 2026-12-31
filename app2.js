@@ -3105,26 +3105,19 @@ function growSecondBouquet() {
             if (n < 18) setTimeout(function () { seat(n + 1); }, 150);
         })(0);
     }, 14400);
-    // the ending beat: once the lines are read she bolts, shy and still shaking, and he
-    // runs after her - both of them leave the frame past the right edge
+    // the ending beat: once the lines are read she bolts straight off the right edge, on
+    // the same line she was standing on, and he runs after her. Neither of them ever steps
+    // down across the words: they leave above them, so no glyph is ever covered.
     at(function () {
         guideArt.classList.add('mad');
         guideArt.classList.add('run');
         AUD.walk(true);
-        // her way out: she keeps to the right-hand edge and slips behind the glyphs, so
-        // the closing lines stay readable the whole way down, then she is gone off the edge
-        guideEl.classList.add('under');
-        // she keeps to the right-hand edge, slips behind the glyphs so the lines stay
-        // readable, then is gone off the edge with him behind her
-        place(guideEl, 320, clearCharY(guideEl), 380, 'ease-in');
-        at(function () { place(guideEl, 340, yPx(70), 560, 'ease-in'); }, 400);
-        at(function () { place(guideEl, 500, yPx(70), 620, 'ease-in'); }, 1020);
+        place(guideEl, 500, clearCharY(guideEl), 900, 'ease-in');
         setTimeout(function () {
             palArt.classList.add('run');
-            palEl.classList.add('under');
-            place(palEl, 530, yPx(70), 950, 'ease-in');
+            place(palEl, 560, clearCharY(palEl), 950, 'ease-in');
         }, 420);
-        setTimeout(function () { AUD.walk(false); }, 1600);
+        setTimeout(function () { AUD.walk(false); }, 1700);
     }, 21400);
 
     // after the lines: a butterfly drifts in and she runs after it
@@ -3242,7 +3235,7 @@ function growSecondBouquet() {
     var st = document.createElement('style');
     st.id = 'char-motion';
     st.textContent =
-        '@keyframes tremble{0%{transform:translateX(-4px)}25%{transform:translateX(4px)}50%{transform:translateX(-3px)}75%{transform:translateX(3px)}100%{transform:translateX(0)}}' +
+        '@keyframes tremble{0%{transform:translateX(-6px)}25%{transform:translateX(6px)}50%{transform:translateX(-5px)}75%{transform:translateX(5px)}100%{transform:translateX(0)}}' +
         '#guide img.tremble{animation:tremble .13s steps(1,end) 11 !important;}' +
         '#guide.under,#pal.under{z-index:0 !important;}';
     document.head.appendChild(st);
