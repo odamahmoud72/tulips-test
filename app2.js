@@ -647,15 +647,29 @@ function layout() {
         cv.width = W; cv.height = H;
         ctx.imageSmoothingEnabled = false;
     }
-    // the bouquet is centred in the part of the page the code panel leaves free
+    // one vertical order that holds: bouquet, dedication, code panel, characters, countdown
+    var SH = stageH();
     var panelEl2 = document.getElementById('panel');
-    var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
-    if (dedEl) dedEl.style.bottom = Math.round(stageH() - bandBottom() + 172) + 'px';
-    var free = H - panelPx / PIX;
-    if (free < H * 0.45) free = H;
-    K = Math.min(W / DW, free / DH) * 0.97;
+    var dedTopCss;
+    if (mobileCol()) {
+        dedTopCss = Math.round(SH * 0.50);
+        if (panelEl2) {
+            panelEl2.style.top = Math.round(SH * 0.53) + 'px';
+            panelEl2.style.bottom = 'auto';
+            panelEl2.style.height = Math.round(SH * 0.11) + 'px';
+        }
+        if (dedEl) { dedEl.style.top = (dedTopCss - 34) + 'px'; dedEl.style.bottom = 'auto'; }
+    } else {
+        var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
+        if (dedEl) dedEl.style.bottom = Math.round(SH - bandBottom() + 172) + 'px';
+        dedTopCss = SH - (panelPx + 16) - 34;
+    }
+    var free = mobileCol() ? Math.max(24, Math.round(dedTopCss / PIX) - 6)
+                           : (H - (panelEl2 ? (panelEl2.offsetHeight + 39) : 0) / PIX);
+    if (!mobileCol() && free < H * 0.45) free = H;
+    K = Math.min(W / DW, free / DH) * (mobileCol() ? 0.99 : 0.97);
     OX = (W - DW * K) / 2;
-    OY = (free - DH * K) / 2 + H * 0.012;
+    OY = mobileCol() ? Math.max(2, (free - DH * K) / 2) : (free - DH * K) / 2 + H * 0.012;
     if (!bgPat) {
         var tile = buildTile();
         bgPat = ctx.createPattern(tile, 'repeat');
@@ -807,10 +821,10 @@ function drawOneButterfly(ctx, cx, cy, s, flap, wilt) {
 
 // A few small butterflies, each on its own slow loop round the bouquet.
 var BF_FLOCK = [
-    { r: 33, ry: 24, cy: 58, sp: 0.55, ph: 0.6, s: 0.34, fl: 7.0 },
-    { r: 26, ry: 18, cy: 54, sp: -0.72, ph: 2.5, s: 0.29, fl: 8.6 },
-    { r: 39, ry: 30, cy: 63, sp: 0.43, ph: 4.2, s: 0.37, fl: 6.2 },
-    { r: 30, ry: 21, cy: 68, sp: -0.38, ph: 5.4, s: 0.26, fl: 9.4 }
+    { r: 69, ry: 37, cy: 50, sp: 0.55, ph: 0.6, s: 0.30, fl: 7.0 },
+    { r: 61, ry: 29, cy: 60, sp: -0.72, ph: 2.5, s: 0.25, fl: 8.6 },
+    { r: 77, ry: 43, cy: 44, sp: 0.43, ph: 4.2, s: 0.33, fl: 6.2 },
+    { r: 65, ry: 33, cy: 66, sp: -0.38, ph: 5.4, s: 0.24, fl: 9.4 }
 ];
 
 function drawButterfly(ctx, t, wilt, back) {
@@ -2159,7 +2173,9 @@ function stageH() { return stageEl.getBoundingClientRect().height || window.inne
 /* the band a character can actually stand in: everything above the code panel when it is
    up, and above the countdown when it is not. Characters are 162px tall, so a placement
    percentage maps the character's TOP inside (band - 162), which keeps feet on the band. */
+function mobileCol() { return window.innerWidth <= 700; }
 function bandBottom() {
+    if (mobileCol()) return stageH() - 39;
     var H = stageH();
     var p = document.getElementById('panel');
     if (p && p.classList.contains('is-in') && !p.classList.contains('is-collapsed')) {
@@ -2170,6 +2186,10 @@ function bandBottom() {
     return H - 39;
 }
 function yPx(pct) {
+    if (mobileCol()) {
+        var top80 = stageH() - 39 - 162;
+        return Math.max(0, top80 - (80 - pct) * 2.2);
+    }
     var b = bandBottom() - 162;
     if (b < 80) b = 80;
     return b * pct / 80;
@@ -2189,25 +2209,34 @@ function settle(el, dur) {
     setTimeout(function () { place(el, x, y, 90, 'ease-out'); }, 80);
 }
 var BUB_LIFT = 16;
+function clampBubbleY(y) {
+    if (!mobileCol()) return y;
+    var p = document.getElementById('panel');
+    if (p && p.classList.contains('is-in') && !p.classList.contains('is-collapsed')) {
+        var t = stageEl.getBoundingClientRect().top;
+        return Math.max(y, p.getBoundingClientRect().bottom - t + 6);
+    }
+    return y;
+}
 function sayRight(text, x, y, dur) {
     bubbleEl.classList.remove('below');
     bubbleEl.classList.add('rtail');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, y - BUB_LIFT, dur || 0);
+    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
 }
 function say(text, x, y, dur) {
     bubbleEl.classList.remove('below');
     bubbleEl.classList.remove('rtail');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, y - BUB_LIFT, dur || 0);
+    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
 }
 function sayBelow(text, x, y, dur) {
     bubbleEl.classList.remove('rtail');
     bubbleEl.classList.add('below');
     bubbleEl.textContent = text;
-    place(bubbleEl, x, y - BUB_LIFT, dur || 0);
+    place(bubbleEl, x, clampBubbleY(y - BUB_LIFT), dur || 0);
     bubbleEl.style.opacity = '1';
 }
 function hush() { bubbleEl.style.opacity = '0'; }
