@@ -2298,10 +2298,6 @@ startEl.addEventListener('click', function () {
         AUD.walk(true);
         setTimeout(function () { place(palEl, 252, yPx(73), 1250, 'ease-out'); }, 60);
         setTimeout(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1330);
-        setTimeout(function () {
-            sayRight('All of this grew for you.', 196, yPx(54), 900);
-            AUD.voice('him');
-        }, 15500);
     }, 900);
 
     // she comes out from the other side and answers
@@ -2312,34 +2308,8 @@ startEl.addEventListener('click', function () {
         AUD.walk(true);
         setTimeout(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
         setTimeout(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
-        setTimeout(function () {
-            say('no way. seriously?', 54, yPx(54), 0);
-            AUD.voice('her');
-        }, 2300);
     }, 22500);
 
-    // his answer
-    setTimeout(function () {
-        sayRight("every single one.", 196, yPx(54), 0);
-        AUD.voice('him');
-    }, 30500);
-
-    // then he runs after her
-    setTimeout(function () {
-        hush();
-        guideArt.classList.add('run');
-        place(guideEl, 430, yPx(75), 1200, 'ease-in');
-        AUD.walk(true);
-        setTimeout(function () {
-            palArt.classList.add('run');
-            place(palEl, 296, yPx(74), 1250, 'ease-in');
-        }, 240);
-        setTimeout(function () {
-            guideEl.style.opacity = '0';
-            palEl.style.opacity = '0';
-            AUD.walk(false);
-        }, 1550);
-    }, 36000);
     setTimeout(function () { storyHold = false; if (wiltPending) doWilt(); }, 37800);
 });
 
@@ -2628,6 +2598,13 @@ function bringNewBouquet() {
         }, 700);
     }, 10900);
 
+    // he stops her and says the line that turns it around
+    setTimeout(function () {
+        sayRight('you deserve this', 196, yPx(54), 0);
+        AUD.voice('him');
+        setTimeout(function () { hush(); }, 2500);
+    }, 11500);
+
     // he asks, and the answer decides the ending
     setTimeout(function () {
         guideArt.src = HER_NORMAL;
@@ -2641,7 +2618,7 @@ function bringNewBouquet() {
         askNote.classList.remove('on');
         askEl.classList.add('on');
         AUD.voice('him');
-    }, 11800);
+    }, 14800);
 
 }
 
