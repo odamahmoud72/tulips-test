@@ -2447,8 +2447,7 @@ function startAct() {
     setTimeout(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1500);
 
     setTimeout(function () {
-        guideArt.src = HER_MAD;
-        guideEl.classList.add('flush');
+        guideArt.src = HER_CRY;
         sayRight("you don't deserve this bouquet", 88, yPx(73.5), 0);
         AUD.voice('him');
         setTimeout(function () { hush(); }, 1200);
@@ -2572,12 +2571,9 @@ function bringNewBouquet() {
         }, 220);
     }, 3200);
 
-    // he laughs, and she stops crying
+    // he laughs at her answer
     setTimeout(function () {
         hush();
-        guideArt.src = HER_NORMAL;
-        guideEl.classList.remove('flush');
-        guideArt.src = HER_LAUGH;
         palArt.src = HIM_LAUGH;
         palArt.classList.add('bounce');
         AUD.pop(); AUD.voice('him');
@@ -2593,6 +2589,7 @@ function bringNewBouquet() {
         palArt.classList.add('run');
         guideArt.classList.add('run');
         guideArt.src = HER_MAD;
+        guideEl.classList.add('flush');
         AUD.walk(true);
         place(palEl, 306, yPx(78), 850, 'linear');
         place(guideEl, 150, yPx(78), 900, 'linear');
