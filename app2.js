@@ -650,7 +650,7 @@ function layout() {
     // the bouquet is centred in the part of the page the code panel leaves free
     var panelEl2 = document.getElementById('panel');
     var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
-    if (dedEl) dedEl.style.bottom = (panelPx + 16) + 'px';
+    if (dedEl) dedEl.style.bottom = Math.round(stageH() - bandBottom() + 172) + 'px';
     var free = H - panelPx / PIX;
     if (free < H * 0.45) free = H;
     K = Math.min(W / DW, free / DH) * 0.97;
@@ -807,10 +807,10 @@ function drawOneButterfly(ctx, cx, cy, s, flap, wilt) {
 
 // A few small butterflies, each on its own slow loop round the bouquet.
 var BF_FLOCK = [
-    { r: 33, ry: 24, cy: 58, sp: 0.55, ph: 0.6, s: 0.80, fl: 7.0 },
-    { r: 26, ry: 18, cy: 54, sp: -0.72, ph: 2.5, s: 0.68, fl: 8.6 },
-    { r: 39, ry: 30, cy: 63, sp: 0.43, ph: 4.2, s: 0.86, fl: 6.2 },
-    { r: 30, ry: 21, cy: 68, sp: -0.38, ph: 5.4, s: 0.60, fl: 9.4 }
+    { r: 33, ry: 24, cy: 58, sp: 0.55, ph: 0.6, s: 0.34, fl: 7.0 },
+    { r: 26, ry: 18, cy: 54, sp: -0.72, ph: 2.5, s: 0.29, fl: 8.6 },
+    { r: 39, ry: 30, cy: 63, sp: 0.43, ph: 4.2, s: 0.37, fl: 6.2 },
+    { r: 30, ry: 21, cy: 68, sp: -0.38, ph: 5.4, s: 0.26, fl: 9.4 }
 ];
 
 function drawButterfly(ctx, t, wilt, back) {
@@ -2154,7 +2154,24 @@ paintSnd();
 
 
 function stageH() { return stageEl.getBoundingClientRect().height || window.innerHeight; }
-function yPx(pct) { return stageH() * pct / 100; }
+/* the band a character can actually stand in: everything above the code panel when it is
+   up, and above the countdown when it is not. Characters are 162px tall, so a placement
+   percentage maps the character's TOP inside (band - 162), which keeps feet on the band. */
+function bandBottom() {
+    var H = stageH();
+    var p = document.getElementById('panel');
+    if (p && p.classList.contains('is-in') && !p.classList.contains('is-collapsed')) {
+        var r = p.getBoundingClientRect();
+        var t = stageEl.getBoundingClientRect().top;
+        return Math.max(220, r.top - t);
+    }
+    return H - 39;
+}
+function yPx(pct) {
+    var b = bandBottom() - 162;
+    if (b < 80) b = 80;
+    return b * pct / 80;
+}
 function place(el, x, y, dur, ease) {
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
     el.style.transitionTimingFunction = (ease || 'cubic-bezier(.4,0,.25,1)') + ', ease';
