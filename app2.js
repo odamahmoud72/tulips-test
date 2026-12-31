@@ -2217,7 +2217,13 @@ function cssPx(name, fallback) {
     var n = parseFloat(v);
     return isFinite(n) && n > 0 ? n : fallback;
 }
-function charH(el) { return el === palEl ? cssPx('--pal-h', 142) : cssPx('--char-h', 132); }
+function charH(el) {
+    // the size the page actually renders, whatever the stylesheet calls it, then the
+    // custom properties the CSS agent owns, then the last known literals
+    var art = (el === palEl) ? palArt : guideArt;
+    if (art) { var r = art.getBoundingClientRect(); if (r.height > 20) return r.height; }
+    return el === palEl ? cssPx('--him-h', cssPx('--pal-h', 142)) : cssPx('--her-h', cssPx('--char-h', 132));
+}
 /* THE FLOOR: the lowest a character's top may sit. While the code panel is up they stand
    above it, never behind it; with no panel they stand on the ground line. One function,
    used by yPx, clampCharY, reclampChars and place. */
