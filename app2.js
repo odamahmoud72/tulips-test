@@ -2241,7 +2241,7 @@ later(7120, function () {
 });
 later(7700, function () {
     var b = btnBox();
-    sayBelow('hey ADHD queen, chill for a second', 176, yPx(52), 0);
+    sayBelow('hey ADHD queen, chill for a second', 190, yPx(40), 0);
     AUD.voice('him');
 });
 
