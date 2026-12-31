@@ -2416,7 +2416,7 @@ function ghostsOn(on) {
 }
 
 var actOn = false, taps = 0, actDone = false;
-var saidQuestion = false;
+var saidQuestion = false, saidYes = false;
 
 function startAct() {
     if (actOn) return;
@@ -2519,7 +2519,7 @@ function startAct() {
     // the question
     setTimeout(function () {
         saidQuestion = true;
-        askQ.innerHTML = 'do you deserve it?';
+        askQ.innerHTML = 'want new ones?';
         askY.style.transform = 'scale(1)';
         askN.classList.remove('gone');
         askN.style.transform = 'scale(1)';
@@ -2530,30 +2530,23 @@ function startAct() {
 }
 
 function shrinkYes() {
-    taps++;
-    if (taps === 1) {
-        askN.classList.add('gone');
-        askRow.style.transform = 'translateX(50px)';
-        askY.style.transform = 'scale(.92)';
-        AUD.click();
-    } else if (taps === 2) {
-        askY.style.transform = 'scale(.80)';
-        AUD.click();
-    } else {
-        askRow.style.transform = 'translateX(0)';
-        askY.style.transform = 'scale(1.18)';
-        setTimeout(function () { askY.style.transform = 'scale(1)'; }, 220);
-        AUD.pop();
-        setTimeout(function () { askNote.classList.add('on'); }, 500);
-        setTimeout(function () { bringNewBouquet(); }, 2600);
-    }
+    if (saidYes) return;
+    saidYes = true;
+    askY.style.transform = 'scale(1.12)';
+    setTimeout(function () { askY.style.transform = 'scale(1)'; }, 220);
+    AUD.pop();
+    setTimeout(function () { askEl.classList.remove('on'); }, 260);
+    setTimeout(function () { bringNewBouquet(); }, 900);
 }
 
 function tapNo() {
-    askQ.innerHTML = 'no, obviously.<br>you deserve the whole world.<br>(try again)';
+    if (saidYes) return;
+    saidYes = true;
+    askQ.innerHTML = "okay. I'll wait.";
     askN.style.transform = 'scale(.94)';
     setTimeout(function () { askN.style.transform = 'scale(1)'; }, 160);
     AUD.click();
+    setTimeout(function () { askEl.classList.remove('on'); }, 2200);
 }
 
 askY.addEventListener('click', function (e) { e.stopPropagation(); shrinkYes(); });
@@ -2638,7 +2631,7 @@ function bringNewBouquet() {
 
     // "you deserve this" - and the new bouquet is there on that line
     setTimeout(function () {
-        sayRight("you deserve this", 196, yPx(54), 0);
+        sayRight("these are yours.", 196, yPx(54), 0);
         AUD.voice('him');
     }, 11800);
 
