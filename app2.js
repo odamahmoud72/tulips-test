@@ -2654,7 +2654,7 @@ function growSecondBouquet() {
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
     setTimeout(function () {
         S.gone = 0;
-        S.bqX = 0; S.bqY = -30; S.bqR = 0; S.bqS = 1;
+        S.bqX = 0; S.bqY = -18; S.bqR = 0; S.bqS = 0.55;
         S.art = 1;
         S.grow = 0;
         S.wilt = 0;
