@@ -919,6 +919,9 @@ var LINES = [
         }).then(function () {
             AUD.voice('him');
             return sayRight('every single one.', 196, yPx(54), 0);
+        }).then(function () {
+            AUD.voice('him');
+            return sayRight('Take your time.', 196, yPx(54), 0);
         });
     }),
     L(''),
@@ -2591,7 +2594,6 @@ function doWilt() {
         AUD.walk(true);
         at(function () { place(guideEl, 14, yPx(81.5), 1250, 'ease-out'); }, 60);
         at(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
-        at(function () { say('Take your time.', 90, yPx(80.5), 0); AUD.voice('her'); }, 1650);
     }, 2400);
     at(function () { hush(); }, 16000);
 }
