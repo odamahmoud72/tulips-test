@@ -3089,11 +3089,11 @@ function growSecondBouquet() {
             if (wr.height >= 8) {
                 // offsetTop is the text's laid-out position: it does not move while the
                 // block is still animating, so the seat does not chase a moving box
-                var laid = wordsEl.offsetTop;
-                var feet = (laid > 0 ? laid : (wr.top - st.top)) - 8;
                 var pw = palEl.getBoundingClientRect().width;
-                place(guideEl, 10, Math.round(feet - charH(guideEl)), 220, 'ease-out');
-                place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 220, 'ease-out');
+                // the same measured band the chase and the fly use: their feet sit just
+                // above the first line, so no word is ever covered at any height
+                place(guideEl, 10, clearCharY(guideEl), 220, 'ease-out');
+                place(palEl, Math.round(st.width - pw - 10), clearCharY(palEl), 220, 'ease-out');
             }
             if (n < 18) setTimeout(function () { seat(n + 1); }, 150);
         })(0);
