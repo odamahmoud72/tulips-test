@@ -649,15 +649,19 @@ function layout() {
     }
     // one vertical order that holds: bouquet, dedication, code panel, characters, countdown
     var SH = stageH();
-    var panelEl2 = document.getElementById('panel');
+    var panelEl2 = document.getElementById('mini') || document.getElementById('panel');
     var dedTopCss;
     if (mobileCol()) {
-        dedTopCss = Math.round(SH * 0.50);
+        var laptopTop = Math.round(SH * 0.758);
+        var miniTop = Math.round(SH * 0.699);
+        if (laptopEl) { laptopEl.style.left = Math.round(SH * 0.031) + 'px'; laptopEl.style.top = laptopTop + 'px'; }
         if (panelEl2) {
-            panelEl2.style.top = Math.round(SH * 0.53) + 'px';
+            panelEl2.style.left = '124px';
+            panelEl2.style.top = miniTop + 'px';
             panelEl2.style.bottom = 'auto';
-            panelEl2.style.height = Math.round(SH * 0.11) + 'px';
+            panelEl2.style.height = Math.round(SH * 0.140) + 'px';
         }
+        dedTopCss = Math.round(SH * 0.699);
         if (dedEl) { dedEl.style.top = (dedTopCss - 34) + 'px'; dedEl.style.bottom = 'auto'; }
     } else {
         var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
@@ -669,7 +673,7 @@ function layout() {
     if (!mobileCol() && free < H * 0.45) free = H;
     K = Math.min(W / DW, free / DH) * (mobileCol() ? 0.99 : 0.97);
     OX = (W - DW * K) / 2;
-    OY = mobileCol() ? Math.max(2, (free - DH * K) / 2) : (free - DH * K) / 2 + H * 0.012;
+    OY = mobileCol() ? Math.max(2, Math.round(dedTopCss / PIX) - 100 * K - 6) : (free - DH * K) / 2 + H * 0.012;
     if (!bgPat) {
         var tile = buildTile();
         bgPat = ctx.createPattern(tile, 'repeat');
@@ -929,8 +933,9 @@ function htmlUpTo(toks, n) {
 }
 
 // ------------------------------------------------------------------- the DOM
-var codeEl = document.getElementById('code');
-var panelEl = document.getElementById('panel');
+var codeEl = document.getElementById('minicode') || document.getElementById('code');
+var panelEl = document.getElementById('mini') || document.getElementById('panel');
+var laptopEl = document.getElementById('laptop');
 var introEl = document.getElementById('intro');
 var wordsEl = document.getElementById('words');
 var dedEl = document.getElementById('ded');
@@ -998,6 +1003,12 @@ function finish() {
     if (pastMoment()) setTimeout(startWilt, FORCE_WILT ? 7000 : 900);
 }
 
+function sitAtLaptop() {
+    if (!mobileCol()) return;
+    var lapTop = Math.round(stageH() * 0.758);
+    place(palEl, 20, lapTop - 106, 900, 'ease-out');
+    place(guideEl, 292, yPx(80), 900, 'ease-out');
+}
 function startSequence() {
     gen++;
     mode = 'typing';
@@ -1125,10 +1136,16 @@ function boot() {
 
     startEl.addEventListener('click', function () {
         introEl.classList.add('is-gone');
-        panelEl.classList.add('is-in');
-        panelEl.setAttribute('aria-hidden', 'false');
+        if (laptopEl && !mobileCol()) laptopEl.classList.add('is-in');
+        if (!mobileCol()) panelEl.classList.add('is-in');
+        if (!mobileCol()) panelEl.setAttribute('aria-hidden', 'false');
         setTimeout(function () { dedEl.classList.add('is-in'); }, 900);
-        setTimeout(function () { if (mode === 'intro') startSequence(); }, 420);
+        if (mobileCol()) {
+            // the opening runs its own gathering before the code starts
+            setTimeout(sitAtLaptop, 3800);
+        } else {
+            setTimeout(function () { if (mode === 'intro') startSequence(); }, 420);
+        }
     });
 
     skipEl.addEventListener('click', function () {
@@ -2340,6 +2357,40 @@ later(10800, function () {
     AUD.walk(false);
 });
 
+function openingGather() {
+    var lapTop = Math.round(stageH() * 0.758);
+    var sitTop = lapTop - 106;
+    var floorY = yPx(80);
+    function runTo(el, x, y, dur) {
+        el.classList.add('run');
+        AUD.walk(true);
+        place(el, x, y, dur, 'ease-in-out');
+    }
+    function stop(el) { el.classList.remove('run'); AUD.walk(false); }
+    palEl.style.opacity = '1';
+    place(palEl, 430, floorY, 0);
+    // he comes in fast, gathering: right, left, middle
+    setTimeout(function () { runTo(palEl, 250, floorY, 520); }, 260);
+    setTimeout(function () { runTo(palEl, 34, floorY, 700); }, 900);
+    setTimeout(function () { runTo(palEl, 330, floorY, 760); }, 1720);
+    setTimeout(function () { runTo(palEl, 190, floorY, 620); }, 2600);
+    setTimeout(function () { stop(palEl); }, 3220);
+    // she walks out and stands clear of him
+    setTimeout(function () {
+        guideEl.style.opacity = '1';
+        place(guideEl, -80, floorY, 0);
+        runTo(guideEl, 292, floorY, 900);
+    }, 1500);
+    setTimeout(function () { stop(guideEl); }, 2450);
+    // the laptop and the small window arrive, then he goes to it and sits
+    setTimeout(function () { if (laptopEl) laptopEl.classList.add('is-in'); }, 3400);
+    setTimeout(function () { panelEl.classList.add('is-in'); panelEl.setAttribute('aria-hidden', 'false'); }, 3900);
+    setTimeout(function () { runTo(palEl, 20, sitTop, 900); }, 3800);
+    setTimeout(function () { stop(palEl); }, 4700);
+    // and only then the code starts
+    setTimeout(function () { if (mode === 'intro') startSequence(); }, 5200);
+}
+
 startEl.addEventListener('click', function () {
     storyOver = true;
     AUD.unlock();
@@ -2354,6 +2405,11 @@ startEl.addEventListener('click', function () {
     guideEl.style.opacity = '0';
     guideEl.classList.remove('flush');
     storyHold = true;
+    if (mobileCol()) {
+        openingGather();
+        setTimeout(function () { storyHold = false; }, 6000);
+        return;
+    }
 
     // he walks back in and says the bouquet line, kept clear of the flowers
     setTimeout(function () {
@@ -2462,6 +2518,7 @@ function startAct() {
     introEl.classList.add('is-gone');
     panelEl.classList.remove('is-in');
     panelEl.setAttribute('aria-hidden', 'true');
+    if (laptopEl) laptopEl.classList.remove('is-in');
     dedEl.classList.remove('is-in');
     wordsEl.classList.remove('is-in');
     countEl.classList.add('is-gone');

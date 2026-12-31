@@ -600,3 +600,36 @@ body {
   .wiltline { top: 45% !important; }
   .ded { padding: 0 14px !important; }
 }
+
+/* ---- the small code window beside the laptop: the only code surface now ---- */
+.mini {
+  position: absolute;
+  left: 124px; top: 590px;
+  width: 150px; height: 118px;
+  display: flex; flex-direction: column;
+  background: rgba(7,6,11,.94);
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgba(255,190,215,.14), 0 12px 26px -12px #000;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(.97);
+  transition: opacity .8s ease, transform .8s ease;
+  z-index: 10;
+  pointer-events: none;
+}
+.mini.is-in { opacity: 1; transform: none; }
+.mini .panel-head { padding: 5px 8px; gap: 5px; }
+.mini .panel-head .fname { font-size: 8.5px; letter-spacing: .05em; }
+.mini .panel-head .skip { font-size: 8px; padding: 1px 5px; }
+.mini .code { padding: 5px 8px; font-size: 9px !important; line-height: 1.65 !important; overflow: hidden; flex: 1; }
+.mini .code .ln { white-space: pre-wrap; word-break: break-word; }
+.mini.is-collapsed { height: 26px !important; }
+
+/* ---- the laptop he types on ---- */
+.laptop {
+  position: absolute; left: 24px; top: 640px;
+  opacity: 0; transition: opacity .7s ease;
+  z-index: 6; pointer-events: none;
+}
+.laptop.is-in { opacity: 1; }
+.laptop img { display: block; width: 88px; height: 68px; image-rendering: pixelated; }
