@@ -1048,6 +1048,8 @@ function startWilt() {
     countEl.classList.add('is-gone');
     countEl.style.display = 'none';
     hush();
+    var wl1 = document.getElementById('wiltline');
+    if (wl1) wl1.classList.remove('is-in');
     // wilt line: Oda's copy, fades in as the wilt tween starts and stays
     var wl = document.getElementById('wiltline');
     if (wl) {
@@ -2384,10 +2386,10 @@ var askNote = document.getElementById('asknote');
 var askRow = document.querySelector('#ask .row');
 
 /* everything drawn on the canvas is in art units, the same grid the bouquet uses */
-var basketX = 71, basketY = 205, basketS = 0.78;
+var basketX = 112, basketY = 205, basketS = 0.78;
 function layoutBasket() {
     basketS = 0.78;
-    basketX = 71;
+    basketX = 112;
     basketY = 205;
 }
 
@@ -2644,7 +2646,7 @@ function bringNewBouquet() {
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
     setTimeout(function () {
         S.gone = 0;
-        S.bqX = 0; S.bqY = -66; S.bqR = 0; S.bqS = 1;
+        S.bqX = 0; S.bqY = 0; S.bqR = 0; S.bqS = 1;
         S.art = 1;
         S.grow = 0;
         S.wilt = 0;

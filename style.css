@@ -572,3 +572,6 @@ body {
   background: rgba(7,6,11,.72) !important;
 }
 .panel.is-collapsed .code { display: none !important; }
+/* layering: the panel and its code always sit above the characters and bubbles */
+.panel { z-index: 10 !important; }
+.ded { z-index: 3; }
