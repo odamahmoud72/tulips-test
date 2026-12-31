@@ -2259,7 +2259,7 @@ later(9500, function () {
     guideArt.classList.add('run');
     palArt.classList.add('run');
     AUD.walk(true);
-    place(palEl, 430, yPx(64), 1000, 'ease-in');
+    place(palEl, 296, yPx(64), 1000, 'ease-in');
     setTimeout(function () { place(guideEl, 430, yPx(66), 1050, 'ease-in'); }, 190);
 });
 
@@ -2330,7 +2330,7 @@ startEl.addEventListener('click', function () {
         AUD.walk(true);
         setTimeout(function () {
             palArt.classList.add('run');
-            place(palEl, 430, yPx(74), 1250, 'ease-in');
+            place(palEl, 296, yPx(74), 1250, 'ease-in');
         }, 240);
         setTimeout(function () {
             guideEl.style.opacity = '0';
@@ -2438,7 +2438,7 @@ function startAct() {
 
     // he walks in and stops by the dead bouquet
     palEl.style.opacity = '1';
-    place(palEl, 430, yPx(80), 420, 'ease-in');
+    place(palEl, 296, yPx(80), 420, 'ease-in');
     palArt.classList.add('run');
     AUD.walk(true);
     setTimeout(function () { place(palEl, 214, yPx(80), 1400, 'ease-out'); }, 60);
@@ -2718,7 +2718,7 @@ function bringNewBouquet() {
         place(flyEl, 410, yPx(66), 900, 'ease-out');
         guideArt.classList.remove('run');
         AUD.walk(false);
-        place(guideEl, 236, yPx(80), 500, 'ease-out');
+        place(guideEl, 200, yPx(80), 500, 'ease-out');
     }, 19500);
     setTimeout(function () { flyEl.style.opacity = '0'; }, 20300);
 }
