@@ -1000,7 +1000,7 @@ function finish() {
     skipEl.textContent = 'Replay';
     var caret = codeEl.querySelector('.caret');
     if (caret) caret.remove();
-    if (pastMoment()) setTimeout(startWilt, FORCE_WILT ? 7000 : 900);
+    if (pastMoment()) setTimeout(startWilt, 900);
 }
 
 function startSequence() {
@@ -1101,7 +1101,6 @@ function tickClock() {
         if (!wiltStarted && mode === 'done') startWilt();
         return;
     }
-    if (FORCE_WILT && !wiltStarted && mode === 'done') startWilt();
     var s = Math.floor(d / 1000);
     var days = Math.floor(s / 86400);
     var h = Math.floor((s % 86400) / 3600);
@@ -2933,6 +2932,31 @@ function growSecondBouquet() {
                 setTimeout(function () { shrinkYes(); }, 26500);
             }
         }, 5200);
+    } catch (e) {}
+})();
+
+/* ---- dev hook: ?wilt=1 is a playable preview, not a jump ----
+   It lands on the countdown-zero moment and then runs the same story a visitor
+   gets, at the same pace: the code typing, the wilt, the bin, the question, the
+   second bouquet building over its seven seconds, then the closing lines. It
+   answers YES the way she does, after the question has been up long enough to
+   read, so nothing has to be tapped to see the end. The plain URL is untouched
+   and still waits for the real countdown. ---- */
+(function () {
+    try {
+        if (!FORCE_WILT) return;
+        setTimeout(function () {
+            var st = document.getElementById('start');
+            if (st && mode === 'intro') st.click();
+        }, 600);
+        var watch = setInterval(function () {
+            if (saidYes) { clearInterval(watch); return; }
+            if (!askEl.classList.contains('on')) return;
+            clearInterval(watch);
+            setTimeout(function () {
+                if (askEl.classList.contains('on') && !saidYes) shrinkYes();
+            }, 2600);
+        }, 350);
     } catch (e) {}
 })();
 
