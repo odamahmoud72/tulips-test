@@ -2581,16 +2581,13 @@ function hopGuide(times) {
     })();
 }
 
-// 4. he walks in from the side edge, then hops up beside her
+// 4. he comes in quietly, and SHE is the one fidgeting nervously before he speaks
 later(5900, function () {
-    // already standing there: a small hop in place instead of walking in from off screen
-    palArt.classList.add('run');
-    AUD.walk(true);
-    place(palEl, 165, yPx(60), 500, 'ease-out');
+    place(palEl, 165, yPx(62), 600, 'ease-out');
+    guideArt.classList.add('mad');
+    setTimeout(function () { guideArt.classList.remove('mad'); }, 1600);
 });
 later(7120, function () {
-    palArt.classList.remove('run');
-    AUD.walk(false);
     place(palEl, 165, yPx(62), 440, 'ease-out');
 });
 later(7700, function () {
