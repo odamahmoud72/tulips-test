@@ -2007,9 +2007,10 @@ function drawSprite(cv, rows, pal, scale) {
 document.getElementById('guideart').src = 'her-open5.png';
 document.getElementById('palart').src = 'him-open3.png';
 var HER_NORMAL = document.getElementById('guideart').src;
-var HER_MAD = 'her-mad-open5.png';
-var HER_CRY = 'her-cry-open5.png';
-var HER_LAUGH = 'her-laugh4.png';
+// her eyes stay closed and smiling for the whole story: no state swaps her face
+var HER_MAD = HER_NORMAL;
+var HER_CRY = HER_NORMAL;
+var HER_LAUGH = HER_NORMAL;
 var HIM_NORMAL = document.getElementById('palart').src;
 var HIM_LAUGH = 'him-laugh3.png';
 
@@ -2202,7 +2203,7 @@ function yPx(pct) {
         var pr0 = panelRectY();
         if (pr0) top80 = Math.max(top80, pr0.bottom + CHAR_ANIM_MARGIN);
         if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
-        return Math.max(0, clampCharY(top80 - (80 - pct) * 2.2));
+        return Math.max(0, clampCharY(top80 - (80 - pct) * 2.2, guideEl));
     }
     var b = bandBottom() - 162;
     if (b < 80) b = 80;
@@ -2216,11 +2217,15 @@ function panelRectY() {
     var r = p.getBoundingClientRect(), t = stageEl.getBoundingClientRect().top;
     return { top: r.top - t, bottom: r.bottom - t };
 }
-function clampCharY(y) {
+function clampCharY(y, el) {
     var pr = panelRectY();
     if (!pr) return y;
-    var need = pr.bottom + CHAR_ANIM_MARGIN;
-    return y < need ? need : y;
+    var h = (el === palEl) ? 174 : 162;
+    var below = pr.bottom + CHAR_ANIM_MARGIN;
+    // if the whole character fits under the panel, keep it under; otherwise sit it above
+    if (below + h <= stageH() - 4) return y < below ? below : y;
+    var above = pr.top - h - CHAR_ANIM_MARGIN;
+    return y > above ? above : y;
 }
 function reclampChars() {
     var k, el, p;
@@ -2233,7 +2238,7 @@ function reclampChars() {
 }
 function place(el, x, y, dur, ease) {
     if (el && (el === guideEl || el === palEl)) {
-        y = clampCharY(y);
+        y = clampCharY(y, el);
         CHAR_LAST[el === guideEl ? 'guide' : 'pal'] = { x: x, y: y };
     }
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
@@ -2597,7 +2602,7 @@ function startAct() {
 
     at(function () {
         guideArt.src = HER_CRY;
-        sayRight("you don't deserve this bouquet", 8, yPx(72), 0);
+        sayRight("you don't deserve this bouquet", 120, yPx(72), 0);
         AUD.voice('him');
         at(function () { hush(); }, 1200);
         at(function () { guideEl.classList.remove('flush'); }, 1400);
@@ -2654,7 +2659,9 @@ function startAct() {
         AUD.pop();
         palArt.classList.remove('run');
         AUD.walk(false);
-        S.deadOn = 1; S.deadX = 21; S.deadY = 73; S.deadR = 0.10; S.deadS = 0.36;
+        S.deadOn = 1;
+        S.deadX = S.bx; S.deadY = S.by - 96;   // the dead bouquet lands in the bin, not behind him
+        S.deadR = 0.10; S.deadS = 0.36;
         S.gone = 1;
         guideEl.classList.remove('flush');
         var wl2 = document.getElementById('wiltline');
@@ -2816,7 +2823,8 @@ function growSecondBouquet() {
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
     at(function () {
         S.gone = 0;
-        S.bqX = 0; S.bqY = -62; S.bqR = 0; S.bqS = 0.72;
+        S.basketOn = 0; S.deadOn = 0;              // the bin and the old flowers leave with the new bouquet
+        S.bqX = 0; S.bqY = mobileCol() ? (window.innerHeight <= 700 ? -10 : 16) : 16; S.bqR = 0; S.bqS = 0.72;
         S.art = 1;
         S.grow = 0;
         S.wilt = 0;
@@ -2827,11 +2835,11 @@ function growSecondBouquet() {
         panelEl.setAttribute('aria-hidden', 'false');
         var rows = [
             ['// okay. one more.', null],
-            ['const again = new Bouquet();', function () { tween(S, 'grow', 0.30, 0.35); }],
-            ['again.wrap("kraft");', function () { tween(S, 'grow', 0.36, 0.30); }],
-            ['again.stems(13);', function () { tween(S, 'grow', 0.60, 0.35); }],
-            ['again.lilies.bloom();', function () { tween(S, 'grow', 0.90, 0.35); }],
-            ['again.babys_breath();', function () { tween(S, 'grow', 1.0, 0.30); }]
+            ['const again = new Bouquet();', function () { tween(S, 'grow', 0.30, 0.8); }],
+            ['again.wrap("kraft");', function () { tween(S, 'grow', 0.36, 0.8); }],
+            ['again.stems(13);', function () { tween(S, 'grow', 0.60, 0.9); }],
+            ['again.lilies.bloom();', function () { tween(S, 'grow', 0.90, 0.9); }],
+            ['again.babys_breath();', function () { tween(S, 'grow', 1.0, 0.9); }]
         ];
         var ri = 0;
         function nextLine() {
@@ -2857,8 +2865,8 @@ function growSecondBouquet() {
             function paint() { tx.textContent = text.slice(0, n); codeEl.scrollTop = codeEl.scrollHeight; }
             paint();
             function step() {
-                if (n >= text.length) { if (r[1]) r[1](); at(nextLine, 30); return; }
-                n++; paint(); at(step, 4);
+                if (n >= text.length) { if (r[1]) r[1](); at(nextLine, 620); return; }
+                n++; paint(); at(step, 12);
             }
             step();
         }
