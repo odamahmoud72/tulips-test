@@ -3072,9 +3072,13 @@ function growSecondBouquet() {
 
     // after the lines: a butterfly drifts in and she runs after it
     at(function () {
+        // the butterfly keeps out of the closing text band, the same way they do
+        var st = stageEl.getBoundingClientRect();
+        var wr = wordsEl.getBoundingClientRect();
+        var flyY = wr.height > 8 ? Math.max(20, Math.round((wr.top - st.top) - 78)) : yPx(71);
         flyEl.style.opacity = '1';
-        place(flyEl, -40, yPx(72), 0);
-        place(flyEl, 150, yPx(71), 1600, 'ease-out');
+        place(flyEl, -40, flyY, 0);
+        place(flyEl, 150, flyY, 1600, 'ease-out');
         guideArt.classList.add('look');
     }, 15800);
     at(function () {
