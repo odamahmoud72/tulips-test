@@ -937,7 +937,11 @@ var LINES = [
     L(''),
     L('// now the lilies'),
     L('for (const l of bouquet.lilies) {'),
-    L('  l.color = "pink";', function () { tween(S, 'grow', 0.74, 1.8); }),
+    L('  l.color = "pink";', function () {
+        tween(S, 'grow', 0.74, 1.8);
+        // the dedication lands with the first flowers, not before there are any
+        if (dedEl) dedEl.classList.add('is-in');
+    }),
     L('  l.bloom();', function () { tween(S, 'grow', 0.90, 1.6); }),
     L('}'),
     L(''),
@@ -2426,7 +2430,6 @@ function openingGather() {
     setTimeout(function () { stop(palEl); }, 4700);
     // and only then the code starts
     setTimeout(function () {
-        dedEl.classList.add('is-in');
         if (mode === 'intro') startSequence();
     }, 5200);
 }
