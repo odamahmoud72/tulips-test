@@ -2237,12 +2237,11 @@ later(5900, function () {
 later(7120, function () {
     palArt.classList.remove('run');
     AUD.walk(false);
-    var b = btnBox();
-    place(palEl, b.left + b.width - PW - 2, b.top - PH, 440, 'ease-out');
+    place(palEl, 165, yPx(62), 440, 'ease-out');
 });
 later(7700, function () {
     var b = btnBox();
-    sayBelow('hey ADHD queen, chill for a second', 208, b.bottom + 20, 0);
+    sayBelow('hey ADHD queen, chill for a second', 176, yPx(52), 0);
     AUD.voice('him');
 });
 
