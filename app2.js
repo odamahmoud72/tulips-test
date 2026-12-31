@@ -2646,6 +2646,9 @@ function bringNewBouquet() {
 }
 
 function growSecondBouquet() {
+    // keep both characters in the band above the panel while it types
+    place(guideEl, 90, yPx(58), 320, 'ease-out');
+    place(palEl, 214, yPx(58), 320, 'ease-out');
     sayRight("these are yours.", 196, yPx(54), 0);
     AUD.voice('him');
     // the second bouquet is grown by code in front of him, fast - same mechanism, compressed
