@@ -3242,22 +3242,6 @@ function growSecondBouquet() {
 })();
 
 
-/* ---- no tap at all: the invitation holds for a few seconds so it can be read, then it
-   presses START itself. A real tap cancels that. Dev previews press START themselves. */
-(function () {
-    try {
-        var q = new URLSearchParams(location.search);
-        if (q.has('act') || q.has('wilt') || q.has('full')) return;
-        var autoStart = setTimeout(function () {
-            if (mode !== 'intro') return;
-            var b = document.getElementById('start');
-            if (b) b.click();
-        }, 11500);
-        var st = document.getElementById('start');
-        if (st) st.addEventListener('click', function () { clearTimeout(autoStart); }, true);
-    } catch (e) {}
-})();
-
 /* ---- no tap at all: the invitation holds for eleven and a half seconds so it can be
    read, then the page presses START itself. A real tap cancels that. Dev previews press
    START on their own, so they are left alone. Opened after midnight, it starts at once. */
