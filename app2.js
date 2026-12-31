@@ -2313,7 +2313,7 @@ function bubbleFits(x, y, w, h, other) {
 }
 // ---------------------------------------------------------------- the sequence clock
 // Every story step goes through at(). Nothing moves on while a line is still being read.
-var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0 };
+var SEQ = { gen: 0, q: [], timer: null, speechUntil: 0, waitStarted: 0 };
 var STORY_TIMERS = [];
 function storyLater(ms, fn) { var t = setTimeout(fn, ms); STORY_TIMERS.push(t); return t; }
 function storyClearTimers() {
@@ -2335,14 +2335,22 @@ function pump() {
     var wait = Math.max(0, Math.max(next.due, SEQ.speechUntil) - Date.now());
     SEQ.timer = setTimeout(function () {
         SEQ.timer = null;
-        if (Date.now() < SEQ.speechUntil) { pump(); return; }
-        var now = Date.now();
+        var now0 = Date.now();
+        if (now0 < SEQ.speechUntil) {
+            // the queue is paused while a line is being read: remember when the pause began
+            if (!SEQ.waitStarted) SEQ.waitStarted = now0;
+            pump();
+            return;
+        }
+        if (SEQ.waitStarted) {
+            // shift the whole queue by exactly the pause, once, so the gaps between the
+            // steps survive it and nothing fires in a burst afterwards
+            var held = now0 - SEQ.waitStarted;
+            SEQ.waitStarted = 0;
+            if (held > 0) { for (var i = 0; i < SEQ.q.length; i++) { SEQ.q[i].due += held; } }
+        }
         var item = SEQ.q.shift();
         if (!item) { pump(); return; }
-        // a step held up by a line being read must not drag the queue with it: rebase the
-        // remaining steps by the lateness, so the gaps between them survive the pause
-        var late = now - item.due;
-        if (late > 250) { for (var i = 0; i < SEQ.q.length; i++) { SEQ.q[i].due += late; } }
         if (item.gen !== SEQ.gen) { pump(); return; }
         try { item.fn(); } catch (e) {}
         pump();
