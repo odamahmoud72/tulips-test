@@ -1957,12 +1957,12 @@ function drawSprite(cv, rows, pal, scale) {
         }
     }
 }
-document.getElementById('guideart').src = 'her-open3.png';
+document.getElementById('guideart').src = 'her-open2x.png';
 document.getElementById('palart').src = 'him-open.png';
 var HER_NORMAL = document.getElementById('guideart').src;
-var HER_MAD = 'her-mad-open3.png';
-var HER_CRY = 'her-cry-open3.png';
-var HER_LAUGH = 'her-laugh3.png';
+var HER_MAD = 'her-mad-open2x.png';
+var HER_CRY = 'her-cry-open2x.png';
+var HER_LAUGH = 'her-laugh2x.png';
 
 var flyCv = document.getElementById('flyart');
 flyCv.width = 64; flyCv.height = 46;
@@ -2121,9 +2121,31 @@ paintSnd();
 function stageH() { return stageEl.getBoundingClientRect().height || window.innerHeight; }
 function yPx(pct) { return stageH() * pct / 100; }
 function place(el, x, y, dur, ease) {
+    var prev = (el.__px === undefined) ? null : el.__px;
+    var img = el.querySelector ? el.querySelector('img') : null;
+    if (img && prev !== null && Math.abs(x - prev) > 2 && dur > 0) {
+        var dir = x > prev ? 1 : -1;
+        img.style.setProperty('--lean', (dir * 4) + 'deg');
+        img.classList.add('moving');
+        clearTimeout(img.__leanT);
+        img.__leanT = setTimeout(function () {
+            img.classList.remove('moving');
+            img.style.setProperty('--lean', '0deg');
+        }, dur + 60);
+    }
+    el.__px = x;
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
     el.style.transitionTimingFunction = (ease || 'cubic-bezier(.4,0,.25,1)') + ', ease';
     el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+}
+function settle(el, dur) {
+    var m = /translate\((-?[0-9.]+)px,\s*(-?[0-9.]+)px\)/.exec(el.style.transform || '');
+    if (!m) return;
+    var x = parseFloat(m[1]), y = parseFloat(m[2]);
+    el.style.transitionDuration = '0.07s, .7s';
+    el.style.transitionTimingFunction = 'cubic-bezier(.3,1.6,.5,1), ease';
+    el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y + 2) + 'px)';
+    setTimeout(function () { place(el, x, y, 90, 'ease-out'); }, 80);
 }
 var BUB_LIFT = 16;
 function sayRight(text, x, y, dur) {
@@ -2263,7 +2285,7 @@ startEl.addEventListener('click', function () {
     // he walks back in and says the bouquet line, kept clear of the flowers
     setTimeout(function () {
         palEl.style.opacity = '1';
-        place(palEl, 400, yPx(73), 0);
+        place(palEl, 400, yPx(73), 320, 'ease-out');
         palArt.classList.add('run');
         AUD.walk(true);
         setTimeout(function () { place(palEl, 252, yPx(73), 1250, 'ease-out'); }, 60);
@@ -2277,7 +2299,7 @@ startEl.addEventListener('click', function () {
     // she comes out from the other side and answers
     setTimeout(function () {
         guideEl.style.opacity = '1';
-        place(guideEl, 26, yPx(73), 0);
+        place(guideEl, 26, yPx(73), 320, 'ease-out');
         guideArt.classList.add('run');
         AUD.walk(true);
         setTimeout(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
@@ -2322,7 +2344,7 @@ function doWilt() {
     setTimeout(function () { startAct(); }, 3400);
     setTimeout(function () {
         guideEl.style.opacity = '1';
-        place(guideEl, 26, yPx(81.5), 0);
+        place(guideEl, 26, yPx(81.5), 320, 'ease-out');
         guideArt.classList.add('run');
         AUD.walk(true);
         setTimeout(function () { place(guideEl, 14, yPx(81.5), 1250, 'ease-out'); }, 60);
@@ -2403,13 +2425,14 @@ function startAct() {
     countEl.style.display = 'none';
     hush();
     layoutBasket();
-    place(guideEl, 42, yPx(80), 900, 'ease-out');
-    place(palEl, 256, yPx(80), 900, 'ease-out');
+    place(guideEl, 42, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
+    place(palEl, 256, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
+    setTimeout(function () { settle(guideEl); settle(palEl); }, 700);
     S.basketOn = 0; S.bx = basketX; S.by = basketY; S.bs = basketS;
 
     // he walks in and stops by the dead bouquet
     palEl.style.opacity = '1';
-    place(palEl, 430, yPx(80), 0);
+    place(palEl, 430, yPx(80), 420, 'ease-in');
     palArt.classList.add('run');
     AUD.walk(true);
     setTimeout(function () { place(palEl, 214, yPx(80), 1400, 'ease-out'); }, 60);

@@ -301,7 +301,7 @@ body {
 .guide img.bounce { animation: bounce .62s cubic-bezier(.4,0,.6,1) infinite; }
 .guide img.mad { animation: mad .16s steps(2) 3; }
 .guide img.look { animation: lookOut 3s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bob { 0%, 100% { transform: rotate(var(--lean,0deg)) translateY(0); } 50% { transform: rotate(var(--lean,0deg)) translateY(-3px); } }
 @keyframes bounce { 0%, 100% { transform: translateY(0) scaleY(1); } 16% { transform: translateY(-15px) scaleY(1.06); } 58% { transform: translateY(0) scaleY(.93); } }
 @keyframes mad { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-2px,-1px); } }
 @keyframes lookOut { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 40% { transform: translateY(-3px) rotate(-6deg) scale(1.07); } 70% { transform: translateY(-2px) rotate(-4deg) scale(1.05); } }
@@ -409,7 +409,7 @@ body {
 .guide img.bounce { animation: bounce .62s cubic-bezier(.4,0,.6,1) infinite; }
 .guide img.mad { animation: mad .16s steps(2) 3; }
 .guide img.look { animation: lookOut 3s ease-in-out infinite; transform-origin: 50% 100%; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes bob { 0%, 100% { transform: rotate(var(--lean,0deg)) translateY(0); } 50% { transform: rotate(var(--lean,0deg)) translateY(-3px); } }
 @keyframes bounce { 0%, 100% { transform: translateY(0) scaleY(1); } 16% { transform: translateY(-15px) scaleY(1.06); } 58% { transform: translateY(0) scaleY(.93); } }
 @keyframes mad { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-2px,-1px); } }
 @keyframes lookOut { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 40% { transform: translateY(-3px) rotate(-6deg) scale(1.07); } 70% { transform: translateY(-2px) rotate(-4deg) scale(1.05); } }
