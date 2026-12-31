@@ -835,7 +835,10 @@ function drawButterfly(ctx, t, wilt, back) {
         if ((depth < 0) !== !!back) continue;
         var s = f.s * (0.88 + 0.2 * (depth * 0.5 + 0.5));
         var flap = 0.30 + 0.70 * Math.abs(Math.sin(t * f.fl + f.ph));
-        drawOneButterfly(ctx, 50 + Math.cos(ang) * f.r, f.cy + depth * f.ry, s, flap, wilt);
+        var bx = 50 + Math.cos(ang) * f.r, by = f.cy + depth * f.ry;
+        // never over the flowers: in front, they only show while they are round the outside
+        if (!back && Math.abs(bx - 50) < 45 && by > 17 && by < 82) continue;
+        drawOneButterfly(ctx, bx, by, s, flap, wilt);
     }
 }
 
