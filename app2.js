@@ -711,10 +711,39 @@ function paintBg(c, W, H) {
             }
         }
     }
+    paintScenery(c, W, H);
     var v = c.createRadialGradient(W/2, H*0.44, Math.min(W,H)*0.10, W/2, H*0.52, Math.max(W,H)*0.82);
     v.addColorStop(0, 'rgba(4,7,20,0.02)'); v.addColorStop(1, 'rgba(3,5,15,0.86)');
     c.fillStyle = v; c.fillRect(0, 0, W, H);
     bgGlow(c, W, H, ['rgba(120,150,255,0.28)', 'rgba(72,92,205,0.11)', 'rgba(4,7,20,0)']);
+}
+
+// distant trees and the little flowers along the horizon, behind everything
+function paintScenery(c, W, H) {
+    var gy = Math.round((mobileCol() ? Math.round(stageH() * 0.592) : (stageH() - 39)) / PIX);
+    var rnd = mulberry32(99001);
+    var x, i, h, w, ww;
+    for (x = -3; x < W + 6; x += 3 + Math.round(rnd() * 6)) {
+        h = 8 + Math.round(rnd() * 20);
+        w = 1 + Math.round(rnd() * 3);
+        c.fillStyle = rnd() < 0.55 ? '#050a16' : '#08101f';
+        for (i = 0; i < h; i++) {
+            ww = Math.max(1, Math.round((h - i) / 7 * w * 0.6));
+            c.fillRect(x - ww, gy - i, ww * 2 + 1, 1);
+        }
+        c.fillRect(x, gy - 2, 1, 3);
+    }
+    // the ground below the horizon
+    var gg = c.createLinearGradient(0, gy, 0, H);
+    gg.addColorStop(0, 'rgba(6,10,22,0.72)'); gg.addColorStop(1, 'rgba(3,5,14,0.92)');
+    c.fillStyle = gg; c.fillRect(0, gy, W, H - gy);
+    // small flowers along the horizon
+    for (var k = 0; k < Math.round(W * 2.2); k++) {
+        var fx = Math.round(rnd() * W), fy = gy - Math.round(rnd() * 7);
+        c.fillStyle = ['#3a2038', '#4a2740', '#2e1c30', '#5a3350'][k % 4];
+        c.fillRect(fx, fy, 1, 1);
+        if (rnd() < 0.22) { c.fillStyle = '#7d4a66'; c.fillRect(fx, fy - 1, 1, 1); }
+    }
 }
 
 function drawBackdropOpt(ctx, W, H) {
@@ -1140,7 +1169,7 @@ function boot() {
         if (laptopEl && !mobileCol()) laptopEl.classList.add('is-in');
         if (!mobileCol()) panelEl.classList.add('is-in');
         if (!mobileCol()) panelEl.setAttribute('aria-hidden', 'false');
-        setTimeout(function () { dedEl.classList.add('is-in'); }, 900);
+        if (!mobileCol()) setTimeout(function () { dedEl.classList.add('is-in'); }, 900);
         if (mobileCol()) {
             // the opening runs its own gathering before the code starts
             setTimeout(sitAtLaptop, 3800);
@@ -2386,20 +2415,20 @@ function openingGather() {
     setTimeout(function () { runTo(palEl, 330, floorY, 760); }, 1720);
     setTimeout(function () { runTo(palEl, 190, floorY, 620); }, 2600);
     setTimeout(function () { stop(palEl); }, 3220);
-    // she walks out and stands clear of him
-    setTimeout(function () {
-        guideEl.style.opacity = '1';
-        place(guideEl, -80, floorY, 0);
-        runTo(guideEl, 292, floorY, 900);
-    }, 1500);
-    setTimeout(function () { stop(guideEl); }, 2450);
+    // she is already there, waiting and watching him run
+    guideEl.style.opacity = '1';
+    guideArt.classList.add('look');
+    place(guideEl, 292, floorY, 0);
     // the laptop and the small window arrive, then he goes to it and sits
     setTimeout(function () { if (laptopEl) laptopEl.classList.add('is-in'); }, 3400);
     setTimeout(function () { panelEl.classList.add('is-in'); panelEl.setAttribute('aria-hidden', 'false'); }, 3900);
     setTimeout(function () { runTo(palEl, 20, sitTop, 900); }, 3800);
     setTimeout(function () { stop(palEl); }, 4700);
     // and only then the code starts
-    setTimeout(function () { if (mode === 'intro') startSequence(); }, 5200);
+    setTimeout(function () {
+        dedEl.classList.add('is-in');
+        if (mode === 'intro') startSequence();
+    }, 5200);
 }
 
 startEl.addEventListener('click', function () {
