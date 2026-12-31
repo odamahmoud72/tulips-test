@@ -577,3 +577,12 @@ body {
 .ded { z-index: 3; }
 /* the code panel keeps to a short band so the characters and bubbles stay clear of it */
 .panel { max-height: 140px !important; height: 140px !important; min-height: 140px !important; }
+/* START pill: pinned in the empty band below the walking area, immune to the duplicated intro rules */
+.intro .start {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 92px !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+  z-index: 3;
+}
