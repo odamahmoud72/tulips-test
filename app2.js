@@ -2122,19 +2122,6 @@ paintSnd();
 function stageH() { return stageEl.getBoundingClientRect().height || window.innerHeight; }
 function yPx(pct) { return stageH() * pct / 100; }
 function place(el, x, y, dur, ease) {
-    var prev = (el.__px === undefined) ? null : el.__px;
-    var img = el.querySelector ? el.querySelector('img') : null;
-    if (img && prev !== null && Math.abs(x - prev) > 2 && dur > 0) {
-        var dir = x > prev ? 1 : -1;
-        el.style.setProperty('--lean', (dir * 5) + 'deg');
-        img.classList.add('moving');
-        clearTimeout(img.__leanT);
-        img.__leanT = setTimeout(function () {
-            img.classList.remove('moving');
-            el.style.setProperty('--lean', '0deg');
-        }, dur + 60);
-    }
-    el.__px = x;
     el.style.transitionDuration = (dur / 1000) + 's, .7s';
     el.style.transitionTimingFunction = (ease || 'cubic-bezier(.4,0,.25,1)') + ', ease';
     el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
