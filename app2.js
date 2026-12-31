@@ -2217,7 +2217,7 @@ later(3200, function () {
     guideArt.classList.remove('look');
     guideArt.classList.add('run');
     var b = btnBox();
-    place(guideEl, b.left + b.width / 2 - GW/2, b.top - GH, 900, 'ease-in-out');
+    place(guideEl, 22, yPx(62), 900, 'ease-in-out');
     AUD.walk(true);
     later(920, function () {
         guideArt.classList.remove('run');
