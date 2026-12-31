@@ -2448,7 +2448,7 @@ function startAct() {
         guideEl.classList.add('flush');
         sayRight("you don't deserve this bouquet", 88, yPx(73.5), 0);
         AUD.voice('him');
-        setTimeout(function () { hush(); }, 2800);
+        setTimeout(function () { hush(); }, 1200);
         setTimeout(function () { guideEl.classList.remove('flush'); }, 1400);
     }, 1200);
 
@@ -2506,6 +2506,8 @@ function startAct() {
         S.deadOn = 1; S.deadX = 21; S.deadY = 73; S.deadR = 0.10; S.deadS = 0.36;
         S.gone = 1;
         guideEl.classList.remove('flush');
+        var wl2 = document.getElementById('wiltline');
+        if (wl2) wl2.classList.remove('is-in');
     }, 4560);
 
     // he steps back out of the way
