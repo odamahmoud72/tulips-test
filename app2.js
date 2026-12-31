@@ -2418,7 +2418,7 @@ function ghostsOn(on) {
 }
 
 var actOn = false, taps = 0, actDone = false;
-var saidQuestion = false, saidYes = false;
+var saidQuestion = false, saidYes = false, noTaps = 0;
 
 function startAct() {
     if (actOn) return;
@@ -2533,12 +2533,17 @@ function shrinkYes() {
 
 function tapNo() {
     if (saidYes) return;
-    saidYes = true;
-    askQ.innerHTML = "okay. I'll wait.";
-    askN.style.transform = 'scale(.94)';
-    setTimeout(function () { askN.style.transform = 'scale(1)'; }, 160);
+    noTaps++;
     AUD.click();
-    setTimeout(function () { askEl.classList.remove('on'); }, 2200);
+    var s = 1 - noTaps * 0.2;
+    if (s <= 0.15) {
+        askN.style.transform = 'scale(0)';
+        askN.style.opacity = '0';
+        askN.style.pointerEvents = 'none';
+        askN.classList.add('gone');
+        return;
+    }
+    askN.style.transform = 'scale(' + s.toFixed(2) + ')';
 }
 
 askY.addEventListener('click', function (e) { e.stopPropagation(); shrinkYes(); });
@@ -2628,6 +2633,9 @@ function bringNewBouquet() {
         askY.style.transform = 'scale(1)';
         askN.classList.remove('gone');
         askN.style.transform = 'scale(1)';
+        askN.style.opacity = '1';
+        askN.style.pointerEvents = 'auto';
+        noTaps = 0;
         askNote.classList.remove('on');
         askEl.classList.add('on');
         AUD.voice('him');
