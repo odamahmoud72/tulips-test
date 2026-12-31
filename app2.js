@@ -2386,10 +2386,10 @@ var askNote = document.getElementById('asknote');
 var askRow = document.querySelector('#ask .row');
 
 /* everything drawn on the canvas is in art units, the same grid the bouquet uses */
-var basketX = 112, basketY = 205, basketS = 0.78;
+var basketX = 95, basketY = 205, basketS = 0.78;
 function layoutBasket() {
     basketS = 0.78;
-    basketX = 112;
+    basketX = 95;
     basketY = 205;
 }
 
@@ -2514,7 +2514,7 @@ function startAct() {
 
     // he steps back out of the way
     setTimeout(function () {
-        place(palEl, 214, yPx(80), 520, 'ease-out');
+        place(palEl, 214, yPx(62), 520, 'ease-out');
     }, 4760);
 
     // the question
@@ -2628,8 +2628,8 @@ function bringNewBouquet() {
 
     // he stops her
     setTimeout(function () {
-        place(palEl, 214, yPx(80), 700, 'ease-out');
-        place(guideEl, 90, yPx(80), 700, 'ease-out');
+        place(palEl, 214, yPx(62), 700, 'ease-out');
+        place(guideEl, 90, yPx(62), 700, 'ease-out');
         setTimeout(function () {
             palArt.classList.remove('run');
             guideArt.classList.remove('run');
