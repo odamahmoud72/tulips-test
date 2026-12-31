@@ -2402,8 +2402,13 @@ later(3200, function () {
     hush();
     guideArt.classList.remove('look');
     guideArt.classList.add('run');
-    var b = btnBox();
-    place(guideEl, 22, yPx(80), 900, 'ease-in-out');
+    // she lands on the START button and hops on it, so it reads as hers to press
+    var bb = (startBtn ? boxOf(startBtn) : null);
+    var gx = bb ? Math.round(bb.l + bb.w / 2 - 33) : 22;
+    var gy = bb ? Math.round(bb.t - 146 + 6) : yPx(80);
+    guideEl.classList.add('on-btn');
+    introEl.classList.add('make-room');
+    place(guideEl, gx, gy, 900, 'ease-in-out');
     AUD.walk(true);
     later(920, function () {
         guideArt.classList.remove('run');
@@ -2441,6 +2446,8 @@ later(8700, function () {
     setTimeout(function () { guideEl.classList.remove('flush'); }, 1500);
 });
 later(9500, function () {
+    guideEl.classList.remove('on-btn');
+    introEl.classList.remove('make-room');
     guideArt.classList.remove('mad');
     guideArt.classList.add('run');
     palArt.classList.add('run');

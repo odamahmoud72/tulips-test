@@ -605,3 +605,10 @@ body {
 @media (max-width: 700px) and (max-height: 700px) {
   .ded { padding: 0 118px 0 14px !important; }
 }
+
+/* she hops on the START button, so she has to be in front of the intro panel to be seen */
+.guide.on-btn { z-index: 6 !important; }
+
+/* while she hops on the button the intro line lifts just enough to stay readable behind her */
+.intro p { transition: transform .45s cubic-bezier(.4,0,.25,1); }
+.intro.make-room p { transform: translateY(-92px); }
