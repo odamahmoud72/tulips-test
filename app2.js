@@ -947,8 +947,11 @@ var codeEl = document.getElementById('code');
 var panelEl = document.getElementById('panel');
 // the characters are re-seated whenever the panel opens, closes, collapses or the page resizes
 if (panelEl && window.MutationObserver) {
-    new MutationObserver(function () { setTimeout(reclampChars, 0); })
-        .observe(panelEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(function () {
+        // the panel slides and folds, so its resting box is only known a few frames later:
+        // re-seat on each of these, not once at the class change
+        [0, 60, 140, 260, 420, 700].forEach(function (d) { setTimeout(reclampChars, d); });
+    }).observe(panelEl, { attributes: true, attributeFilter: ['class', 'style'] });
 }
 if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', function () { setTimeout(function () { layout(); reclampChars(); }, 0); });
@@ -2975,6 +2978,9 @@ function growSecondBouquet() {
     // then the three lines: the panel folds down to a thin bar so the bouquet owns the stage
     at(function () {
         hush();
+        // one band, one text: the wilt line leaves as the closing lines arrive, never both
+        var wlw = document.getElementById('wiltline');
+        if (wlw) { wlw.classList.remove('is-in'); }
         wordsEl.classList.add('is-in');
         panelEl.classList.add('is-collapsed');
     }, 14400);
