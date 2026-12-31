@@ -2102,6 +2102,11 @@ var AUD = (function () {
         tone(150, 0.07, 'sine', 0.028, 0.8);
     }
     function huff() { puff(0.26, 0.075, 900, 380, 'lowpass'); }
+    /* a short, quiet "hmph" for the moment she gets annoyed - two falling notes, 0.2s total */
+    function hmph() {
+        tone(330, 0.09, 'triangle', 0.05, 0.74);
+        setTimeout(function () { tone(238, 0.11, 'triangle', 0.042, 0.82); }, 105);
+    }
     function pop() { tone(520, 0.11, 'sine', 0.05, 1.5); }
     function click() { tone(880, 0.07, 'triangle', 0.045, 0.7); }
     function voice(who) {
@@ -2116,11 +2121,19 @@ var AUD = (function () {
         }
     }
     var timer = null;
+    var walkGuard = null;
     function walk(go) {
-        if (go) { if (timer) return; timer = setInterval(step, 240); }
-        else if (timer) { clearInterval(timer); timer = null; }
+        if (go) {
+            if (timer) return;
+            timer = setInterval(step, 240);
+            if (walkGuard) clearTimeout(walkGuard);
+            walkGuard = setTimeout(function () { if (timer) { clearInterval(timer); timer = null; } }, 4000);
+        } else if (timer) {
+            clearInterval(timer); timer = null;
+            if (walkGuard) { clearTimeout(walkGuard); walkGuard = null; }
+        }
     }
-    return { unlock: unlock, walk: walk, step: step, huff: huff, pop: pop, click: click, voice: voice, toggle: toggle, isOn: isOn };
+    return { unlock: unlock, walk: walk, step: step, huff: huff, hmph: hmph, pop: pop, click: click, voice: voice, toggle: toggle, isOn: isOn };
 })();
 document.addEventListener('keydown', function () { AUD.unlock(); }, { once: true });
 var sndBtn = document.getElementById('snd');
@@ -2571,6 +2584,7 @@ function bringNewBouquet() {
         guideArt.classList.add('run');
         guideArt.src = HER_MAD;
         guideEl.classList.add('flush');
+        AUD.hmph();
         AUD.walk(true);
         place(palEl, 306, yPx(78), 850, 'linear');
         place(guideEl, 150, yPx(78), 900, 'linear');
