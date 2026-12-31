@@ -2622,6 +2622,11 @@ later(10800, function () {
     guideEl.style.opacity = '1';
     place(guideEl, 84, yPx(80), 700, 'ease-out');
     place(palEl, 246, yPx(80), 700, 'ease-out');
+    // her run off the frame is queued just before this step; re-seat her once more so the
+    // waiting state can never be left with her outside the frame
+    setTimeout(function () {
+        if (guideEl.style.opacity === '1') place(guideEl, 84, yPx(80), 400, 'ease-out');
+    }, 900);
 });
 
 startEl.addEventListener('click', function () {
