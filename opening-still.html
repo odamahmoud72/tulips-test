@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>opening still</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>opening still</title>
 <style>
 @font-face{font-family:"PixelPage";src:url(font2.woff2) format("woff2");font-display:block;}
 *{margin:0;padding:0;box-sizing:border-box;font-family:"PixelPage",monospace;font-style:normal;}
-html,body{background:#04060f;}
-.stage{position:relative;width:390px;height:844px;overflow:hidden;margin:0 auto;}
+html,body{background:#04060f;width:390px;overflow:hidden;}
+.stage{position:relative;width:390px;height:844px;overflow:hidden;margin:0;}
 canvas{position:absolute;left:0;top:0;width:390px;height:844px;image-rendering:pixelated;}
-.pal img{position:absolute;left:54px;top:392px;height:174px;image-rendering:pixelated;}
-.guide img{position:absolute;left:246px;top:400px;height:162px;image-rendering:pixelated;}
-.mini{position:absolute;left:150px;top:560px;width:186px;height:126px;background:rgba(7,6,11,.93);
+.pal img{position:absolute;left:36px;top:470px;height:174px;image-rendering:pixelated;}
+.guide img{position:absolute;left:286px;top:492px;height:162px;image-rendering:pixelated;}
+.mini{position:absolute;left:150px;top:604px;width:196px;height:128px;background:rgba(7,6,11,.93);
  border-radius:8px;box-shadow:0 0 0 1px rgba(255,190,215,.14), 0 10px 24px -10px #000;overflow:hidden;}
 .mini .head{display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:1px solid rgba(255,190,215,.10);
  font-size:9.5px;letter-spacing:.06em;color:#e9d6e4;}
@@ -68,28 +68,47 @@ function ground(){
   ctx.fillStyle='rgba(58,42,74,.35)';ctx.fillRect(0,334,W,10);
 }
 function laptop(){
-  // small open laptop in front of him, drawn pixel by pixel (art px = 2 css)
-  const bx=64, by=318; // 128,636 css
-  const shell='#2b2f3d', shellL='#3a4054', glow='#ffe9f3', glowD='#f3c6da', key='#20242f';
-  // screen (lid) tilted back
-  for(let y=0;y<18;y++){
-    for(let x=0;x<30;x++){
-      const inside = x>2 && x<28 && y>2 && y<16;
-      ctx.fillStyle = inside ? (y<6?glow:glowD) : shell;
-      ctx.fillRect(bx+x, by+y, 1, 1);
+  // open laptop, drawn pixel by pixel (1 art px = 2 css px), lid facing us
+  const bx=15, by=318; // 30,636 css
+  const shell='#262a36', shellL='#3a4054', bezel='#1b1f29';
+  const glow='#ffeaf4', glowM='#ffd2e4', glowD='#f0b3cd', key='#1d212b';
+  // lid
+  for(let y=0;y<26;y++){
+    for(let x=0;x<44;x++){
+      const inner = x>=3 && x<41 && y>=3 && y<23;
+      let c = shell;
+      if (inner) {
+        if (y<9) c=glow; else if (y<16) c=glowM; else c=glowD;
+      } else if (x===0||x===43||y===0) c=shellL;
+      ctx.fillStyle=c; ctx.fillRect(bx+x, by+y, 1, 1);
     }
   }
-  // base / keyboard
-  for(let y=18;y<26;y++){
-    for(let x=-1;x<31;x++){
-      ctx.fillStyle = (y===18)?shellL:shell;
-      ctx.fillRect(bx+x, by+y, 1, 1);
+  // a couple of code lines glowing on the screen
+  ctx.fillStyle='rgba(60,30,60,.45)';
+  ctx.fillRect(bx+7, by+7, 14, 1); ctx.fillRect(bx+7, by+11, 20, 1); ctx.fillRect(bx+7, by+15, 11, 1);
+  // base
+  for(let y=26;y<34;y++){
+    for(let x=-2;x<46;x++){
+      let c = (y===26)?shellL:shell;
+      if (y===33) c=bezel;
+      ctx.fillStyle=c; ctx.fillRect(bx+x, by+y, 1, 1);
     }
   }
-  for(let x=2;x<27;x+=2){ ctx.fillStyle=key; ctx.fillRect(bx+x, by+21, 1, 2); }
-  // a little light spilling on the ground
-  ctx.fillStyle='rgba(255,200,225,.10)'; ctx.fillRect(bx-6, by+26, 44, 4);
+  for(let x=4;x<40;x+=3){ ctx.fillStyle=key; ctx.fillRect(bx+x, by+29, 2, 2); }
+  // light spilling on the ground
+  ctx.fillStyle='rgba(255,200,225,.10)'; ctx.fillRect(bx-8, by+34, 60, 3);
 }
-stars();ground();laptop();
+function sprout(){
+  // the bouquet starts growing out of the panel's top edge
+  const stems=[[84,302],[94,305],[104,300],[114,304],[124,302]];
+  stems.forEach(([x,y],i)=>{
+    ctx.fillStyle='#2f6b3a'; for(let k=0;k<9;k++) ctx.fillRect(x+Math.round(k*0.35), y-k, 1, 1);
+    const tx=x+3, ty=y-10;
+    ctx.fillStyle=i%2?'#ff9ec4':'#ffc2d8';
+    for(let k=0;k<4;k++) ctx.fillRect(tx+k, ty-Math.abs(2-k), 1, 2);
+    ctx.fillStyle='#ffd9e6'; ctx.fillRect(tx+1, ty-2, 1, 1);
+  });
+}
+stars();ground();laptop();sprout();
 </script>
 </body></html>
