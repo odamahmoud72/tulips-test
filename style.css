@@ -262,10 +262,11 @@ body {
 .words { font-family: 'RomanticSerif', Georgia, 'Times New Roman', serif; }
 .words .w {
     font-family: 'RomanticSerif', Georgia, 'Times New Roman', serif;
-    font-size: 17.5px;
-    line-height: 1.62;
+    font-size: 11px;
+    line-height: 1.6;
     color: #ffdcea;
-    max-width: 322px;
+    max-width: 366px;
+    white-space: nowrap;
     position: relative;
     z-index: 1;
     letter-spacing: 0.012em;
