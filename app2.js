@@ -652,17 +652,16 @@ function layout() {
     var panelEl2 = document.getElementById('mini') || document.getElementById('panel');
     var dedTopCss;
     if (mobileCol()) {
-        var laptopTop = Math.round(SH * 0.758);
-        var miniTop = Math.round(SH * 0.699);
-        if (laptopEl) { laptopEl.style.left = Math.round(SH * 0.031) + 'px'; laptopEl.style.top = laptopTop + 'px'; }
+        var groundY = Math.round(SH - 54);           // one ground line, just above the countdown
+        if (laptopEl) { laptopEl.style.left = '20px'; laptopEl.style.top = (groundY - 68) + 'px'; }
         if (panelEl2) {
             panelEl2.style.left = '124px';
-            panelEl2.style.top = miniTop + 'px';
+            panelEl2.style.top = (groundY - 118) + 'px';
             panelEl2.style.bottom = 'auto';
-            panelEl2.style.height = Math.round(SH * 0.140) + 'px';
+            panelEl2.style.height = '118px';
         }
-        dedTopCss = Math.round(SH * 0.699);
-        if (dedEl) { dedEl.style.top = (dedTopCss - 34) + 'px'; dedEl.style.bottom = 'auto'; }
+        dedTopCss = Math.round(SH * 0.592);          // the bouquet's base line
+        if (dedEl) { dedEl.style.top = Math.round(SH * 0.615) + 'px'; dedEl.style.bottom = 'auto'; }
     } else {
         var panelPx = panelEl2 ? panelEl2.offsetHeight + 39 : 0;
         if (dedEl) dedEl.style.bottom = Math.round(SH - bandBottom() + 172) + 'px';
@@ -936,6 +935,7 @@ function htmlUpTo(toks, n) {
 var codeEl = document.getElementById('minicode') || document.getElementById('code');
 var panelEl = document.getElementById('mini') || document.getElementById('panel');
 var laptopEl = document.getElementById('laptop');
+var pickEl = document.getElementById('pick');
 var introEl = document.getElementById('intro');
 var wordsEl = document.getElementById('words');
 var dedEl = document.getElementById('ded');
@@ -1005,8 +1005,9 @@ function finish() {
 
 function sitAtLaptop() {
     if (!mobileCol()) return;
-    var lapTop = Math.round(stageH() * 0.758);
-    place(palEl, 20, lapTop - 106, 900, 'ease-out');
+    var lapTop = Math.round(stageH() - 54 - 68);
+    palEl.classList.add('seated');
+    place(palEl, 20, lapTop - 90, 900, 'ease-out');
     place(guideEl, 292, yPx(80), 900, 'ease-out');
 }
 function startSequence() {
@@ -2195,7 +2196,7 @@ function stageH() { return stageEl.getBoundingClientRect().height || window.inne
    percentage maps the character's TOP inside (band - 162), which keeps feet on the band. */
 function mobileCol() { return window.innerWidth <= 700; }
 function bandBottom() {
-    if (mobileCol()) return stageH() - 39;
+    if (mobileCol()) return stageH() - 54;
     var H = stageH();
     var p = document.getElementById('panel');
     if (p && p.classList.contains('is-in') && !p.classList.contains('is-collapsed')) {
@@ -2207,7 +2208,7 @@ function bandBottom() {
 }
 function yPx(pct) {
     if (mobileCol()) {
-        var top80 = stageH() - 39 - 162;
+        var top80 = stageH() - 54 - 162;
         if (wordsEl && wordsEl.classList.contains('is-in')) top80 -= 70;
         return Math.max(0, top80 - (80 - pct) * 2.2);
     }
@@ -2358,7 +2359,7 @@ later(10800, function () {
 });
 
 function openingGather() {
-    var lapTop = Math.round(stageH() * 0.758);
+    var lapTop = Math.round(stageH() - 54 - 68);
     var sitTop = lapTop - 106;
     var floorY = yPx(80);
     function runTo(el, x, y, dur) {
@@ -2369,7 +2370,17 @@ function openingGather() {
     function stop(el) { el.classList.remove('run'); AUD.walk(false); }
     palEl.style.opacity = '1';
     place(palEl, 430, floorY, 0);
-    // he comes in fast, gathering: right, left, middle
+    function pickAt(x, show, hide) {
+        setTimeout(function () {
+            pickEl.style.transform = 'translate(' + x + 'px,' + (floorY - 22) + 'px)';
+            pickEl.classList.add('on');
+        }, show);
+        setTimeout(function () { pickEl.classList.remove('on'); }, hide);
+    }
+    // three little flowers are waiting for him; he takes each one
+    pickAt(250, 200, 800);
+    pickAt(34, 820, 1650);
+    pickAt(330, 1640, 2400);
     setTimeout(function () { runTo(palEl, 250, floorY, 520); }, 260);
     setTimeout(function () { runTo(palEl, 34, floorY, 700); }, 900);
     setTimeout(function () { runTo(palEl, 330, floorY, 760); }, 1720);
@@ -2526,6 +2537,7 @@ function startAct() {
     hush();
     layoutBasket();
     place(guideEl, 42, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
+    palEl.classList.remove('seated');
     place(palEl, 256, yPx(80), 700, 'cubic-bezier(.15,.75,.2,1)');
     setTimeout(function () { settle(guideEl); settle(palEl); }, 700);
     S.basketOn = 0; S.bx = basketX; S.by = basketY; S.bs = basketS;
