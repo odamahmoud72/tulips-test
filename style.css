@@ -575,3 +575,5 @@ body {
 /* layering: the panel and its code always sit above the characters and bubbles */
 .panel { z-index: 10 !important; }
 .ded { z-index: 3; }
+/* the code panel keeps to a short band so the characters and bubbles stay clear of it */
+.panel { max-height: 140px !important; height: 140px !important; min-height: 140px !important; }

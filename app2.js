@@ -2514,7 +2514,7 @@ function startAct() {
 
     // he steps back out of the way
     setTimeout(function () {
-        place(palEl, 214, yPx(62), 520, 'ease-out');
+        place(palEl, 214, yPx(58), 520, 'ease-out');
     }, 4760);
 
     // the question
@@ -2628,8 +2628,8 @@ function bringNewBouquet() {
 
     // he stops her
     setTimeout(function () {
-        place(palEl, 214, yPx(62), 700, 'ease-out');
-        place(guideEl, 90, yPx(62), 700, 'ease-out');
+        place(palEl, 214, yPx(58), 700, 'ease-out');
+        place(guideEl, 90, yPx(58), 700, 'ease-out');
         setTimeout(function () {
             palArt.classList.remove('run');
             guideArt.classList.remove('run');
@@ -2639,7 +2639,7 @@ function bringNewBouquet() {
 
     // "you deserve this" - and the new bouquet is there on that line
     setTimeout(function () {
-        sayRight("you deserve this", 196, yPx(74), 0);
+        sayRight("you deserve this", 196, yPx(54), 0);
         AUD.voice('him');
     }, 11800);
 
