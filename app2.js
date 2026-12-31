@@ -807,10 +807,10 @@ function drawOneButterfly(ctx, cx, cy, s, flap, wilt) {
 
 // A few small butterflies, each on its own slow loop round the bouquet.
 var BF_FLOCK = [
-    { r: 33, ry: 24, cy: 58, sp: 0.55, ph: 0.6, s: 0.53, fl: 7.0 },
-    { r: 26, ry: 18, cy: 54, sp: -0.72, ph: 2.5, s: 0.45, fl: 8.6 },
-    { r: 39, ry: 30, cy: 63, sp: 0.43, ph: 4.2, s: 0.57, fl: 6.2 },
-    { r: 30, ry: 21, cy: 68, sp: -0.38, ph: 5.4, s: 0.40, fl: 9.4 }
+    { r: 33, ry: 24, cy: 58, sp: 0.55, ph: 0.6, s: 0.80, fl: 7.0 },
+    { r: 26, ry: 18, cy: 54, sp: -0.72, ph: 2.5, s: 0.68, fl: 8.6 },
+    { r: 39, ry: 30, cy: 63, sp: 0.43, ph: 4.2, s: 0.86, fl: 6.2 },
+    { r: 30, ry: 21, cy: 68, sp: -0.38, ph: 5.4, s: 0.60, fl: 9.4 }
 ];
 
 function drawButterfly(ctx, t, wilt, back) {
