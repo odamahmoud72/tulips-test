@@ -2418,7 +2418,7 @@ function startAct() {
 
     setTimeout(function () {
         guideArt.src = HER_CRY;
-        sayRight("you don't deserve this bouquet", 196, yPx(54), 0);
+        sayRight("you don't deserve this bouquet", 8, yPx(75), 0);
         AUD.voice('him');
         setTimeout(function () { hush(); }, 1200);
         setTimeout(function () { guideEl.classList.remove('flush'); }, 1400);

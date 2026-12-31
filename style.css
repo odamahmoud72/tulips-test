@@ -194,14 +194,14 @@ body {
 .words {
     position: absolute;
     left: 0; right: 0;
-    bottom: 27%;
+    bottom: 100px;
     padding: 16px 20px 18px;
     background: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
-    padding: 0 26px;
+    gap: 6px;
+    padding: 0 10px;
     text-align: center;
     font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     opacity: 0;
@@ -212,10 +212,11 @@ body {
 .words.is-in { opacity: 1; transform: none; }
 .words, .words * { color: #fff1f6 !important; text-shadow: 0 2px 14px rgba(0,0,0,0.9), 0 0 3px rgba(0,0,0,0.7); }
 .words .w {
-    font-size: 13.5px;
-    line-height: 1.55;
+    font-size: 12.5px;
+    line-height: 1.5;
     color: #c9a6bd;
-    max-width: 310px;
+    max-width: 352px;
+    white-space: nowrap;
 }
 .ded {
     position: absolute;
@@ -545,7 +546,7 @@ body {
 .wiltline {
   position: absolute;
   left: 50%;
-  top: 53%;
+  top: 59%;
   transform: translate(-50%, 6px);
   max-width: 78%;
   text-align: center;
