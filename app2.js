@@ -959,10 +959,12 @@ function typeLine(i, myGen) {
             var old = tx.querySelector('.caret');
             if (old) old.remove();
             if (line.act) line.act();
-            setTimeout(function () { typeLine(i + 1, myGen); }, line.act ? 120 : 80);
+            // a finished line stays on screen long enough to actually read it
+            var hold = line.act ? 1100 : Math.max(700, 420 + text.length * 26);
+            setTimeout(function () { typeLine(i + 1, myGen); }, hold);
             return;
         }
-        n = Math.min(text.length, n + 2);
+        n++;
         paint();
         var ch = text.charAt(n - 1);
         setTimeout(step, ch === ' ' ? 8 : 4 + Math.random() * 8);
@@ -2219,7 +2221,7 @@ var story = [];
 function later(ms, fn) { story.push(setTimeout(fn, ms)); }
 var storyOver = false;
 
-place(guideEl, 26, yPx(63), 0);
+place(guideEl, 26, yPx(80), 0);
 place(palEl, -220, yPx(63), 0);
 place(flyEl, -30, yPx(59), 0);
 guideEl.style.opacity = '1';
@@ -2228,7 +2230,7 @@ flyEl.style.opacity = '1';
 // 1. after the butterfly
 later(80, function () {
     guideArt.classList.add('run');
-    place(guideEl, 58, yPx(62), 2000, 'ease-out');
+    place(guideEl, 58, yPx(80), 2000, 'ease-out');
     place(flyEl, 176, yPx(56), 2000, 'ease-out');
     AUD.walk(true);
 });
@@ -2249,7 +2251,7 @@ later(3200, function () {
     guideArt.classList.remove('look');
     guideArt.classList.add('run');
     var b = btnBox();
-    place(guideEl, 22, yPx(62), 900, 'ease-in-out');
+    place(guideEl, 22, yPx(80), 900, 'ease-in-out');
     AUD.walk(true);
     later(920, function () {
         guideArt.classList.remove('run');
