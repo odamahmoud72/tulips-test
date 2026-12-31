@@ -2299,7 +2299,7 @@ startEl.addEventListener('click', function () {
         setTimeout(function () { place(palEl, 252, yPx(73), 1250, 'ease-out'); }, 60);
         setTimeout(function () { palArt.classList.remove('run'); AUD.walk(false); }, 1330);
         setTimeout(function () {
-            sayRight('All of this grew for you.', 92, yPx(71.5), 900);
+            sayRight('All of this grew for you.', 196, yPx(54), 900);
             AUD.voice('him');
         }, 15500);
     }, 900);
@@ -2313,14 +2313,14 @@ startEl.addEventListener('click', function () {
         setTimeout(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
         setTimeout(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
         setTimeout(function () {
-            say('no way. seriously?', 84, yPx(71.5), 0);
+            say('no way. seriously?', 54, yPx(54), 0);
             AUD.voice('her');
         }, 2300);
     }, 22500);
 
     // his answer
     setTimeout(function () {
-        sayRight("every single one.", 84, yPx(71.5), 0);
+        sayRight("every single one.", 196, yPx(54), 0);
         AUD.voice('him');
     }, 30500);
 
@@ -2448,7 +2448,7 @@ function startAct() {
 
     setTimeout(function () {
         guideArt.src = HER_CRY;
-        sayRight("you don't deserve this bouquet", 88, yPx(73.5), 0);
+        sayRight("you don't deserve this bouquet", 196, yPx(54), 0);
         AUD.voice('him');
         setTimeout(function () { hush(); }, 1200);
         setTimeout(function () { guideEl.classList.remove('flush'); }, 1400);
@@ -2565,7 +2565,7 @@ function bringNewBouquet() {
 
     // he startles and asks
     setTimeout(function () {
-        sayRight("what's wrong?", 196, yPx(74), 0);
+        sayRight("what's wrong?", 196, yPx(54), 0);
         AUD.voice('him');
     }, 1500);
 
@@ -2573,7 +2573,7 @@ function bringNewBouquet() {
     setTimeout(function () {
         hush();
         setTimeout(function () {
-            say("nothing, my eye just hurts", 54, yPx(74), 0);
+            say("nothing, my eye just hurts", 54, yPx(54), 0);
             AUD.voice('her');
         }, 220);
     }, 3200);
