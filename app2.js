@@ -2036,9 +2036,10 @@ document.getElementById('guideart').src = 'her-open5.png';
 document.getElementById('palart').src = 'him-open3.png';
 var HER_NORMAL = document.getElementById('guideart').src;
 // her eyes stay closed and smiling for the whole story: no state swaps her face
-var HER_MAD = HER_NORMAL;
-var HER_CRY = HER_NORMAL;
-var HER_LAUGH = HER_NORMAL;
+var HER_MAD = 'her-mad-open4.png';    // her annoyed face, eyes closed
+var HER_CRY = 'her-face-cry.png';     // tears
+var HER_LAUGH = 'her-face-laugh.png'; // open laughing mouth
+(function () { [HER_MAD, HER_CRY, HER_LAUGH].forEach(function (src) { var i = new Image(); i.src = src; }); })();
 var HIM_NORMAL = document.getElementById('palart').src;
 var HIM_LAUGH = 'him-laugh3.png';
 
@@ -2602,6 +2603,7 @@ later(8700, function () {
     hush();
     guideArt.classList.remove('bounce');
     guideArt.classList.add('mad');
+    guideArt.src = HER_MAD;
     guideEl.classList.add('flush');
     AUD.huff();
     setTimeout(function () { guideEl.classList.remove('flush'); }, 1500);
@@ -2610,6 +2612,7 @@ later(9500, function () {
     guideEl.classList.remove('on-btn');
     introEl.classList.remove('make-room');
     guideArt.classList.remove('mad');
+    guideArt.src = HER_NORMAL;
     guideArt.classList.add('run');
     palArt.classList.add('run');
     AUD.walk(true);
