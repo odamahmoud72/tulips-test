@@ -3066,6 +3066,20 @@ function growSecondBouquet() {
             place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 700, 'ease-out');
         }, 120);
     }, 14400);
+    // the ending beat: once the lines are read she bolts, shy and still shaking, and he
+    // runs after her - both of them leave the frame past the right edge
+    at(function () {
+        guideArt.classList.add('mad');
+        guideArt.classList.add('run');
+        AUD.walk(true);
+        place(guideEl, 470, yPx(70), 900, 'ease-in');
+        setTimeout(function () {
+            palArt.classList.add('run');
+            place(palEl, 530, yPx(70), 950, 'ease-in');
+        }, 420);
+        setTimeout(function () { AUD.walk(false); }, 1600);
+    }, 21400);
+
     // after the lines: a butterfly drifts in and she runs after it
     at(function () {
         flyEl.style.opacity = '1';
