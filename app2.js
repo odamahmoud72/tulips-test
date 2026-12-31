@@ -2395,11 +2395,16 @@ function bubbleSeat(el) {
     if (!h) return null;
     var sw = stageEl.getBoundingClientRect().width;
     var bw = bubbleEl.offsetWidth || 140, bh = bubbleEl.offsetHeight || 40;
+    // keep the bubble centred on the head, but never pressed against a screen edge:
+    // it slides inwards and the tail keeps pointing at the head
+    var edge = 14;
     var x = Math.round(h.cx - bw / 2);
-    x = Math.max(6, Math.min(x, Math.round(sw - bw - 6)));
+    x = Math.max(edge, Math.min(x, Math.round(sw - bw - edge)));
     var y = Math.round(h.top - bh - 6);
     y = Math.max(6, y);
-    return { x: x, y: y, tail: Math.max(6, Math.min(Math.round(h.cx - x - 4.5), bw - 15)), w: bw, h: bh };
+    var tail = Math.round(h.cx - x - 4.5);
+    tail = Math.max(10, Math.min(tail, Math.round(bw - 18)));
+    return { x: x, y: y, tail: tail, w: bw, h: bh };
 }
 function stopBubbleFollow() { if (BUB_RAF) { cancelAnimationFrame(BUB_RAF); BUB_RAF = 0; } }
 function followHead(el, gen) {
