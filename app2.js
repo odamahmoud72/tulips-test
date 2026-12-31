@@ -3056,6 +3056,18 @@ function growSecondBouquet() {
         if (wlw) { wlw.classList.remove('is-in'); }
         wordsEl.classList.add('is-in');
         panelEl.classList.add('is-collapsed');
+        // and the closing text stays whole: they stand above it, one each side,
+        // instead of in front of the words
+        setTimeout(function () {
+            var st = stageEl.getBoundingClientRect();
+            var wr = wordsEl.getBoundingClientRect();
+            if (!wr.height) return;
+            var feet = (wr.top - st.top) - 8;
+            var gw = guideEl.getBoundingClientRect().width;
+            var pw = palEl.getBoundingClientRect().width;
+            place(guideEl, 10, Math.round(feet - charH(guideEl)), 700, 'ease-out');
+            place(palEl, Math.round(st.width - pw - 10), Math.round(feet - charH(palEl)), 700, 'ease-out');
+        }, 120);
     }, 14400);
     // after the lines: a butterfly drifts in and she runs after it
     at(function () {
