@@ -2549,17 +2549,36 @@ later(3200, function () {
     hush();
     guideArt.classList.remove('look');
     guideArt.classList.add('run');
-    // she runs to the ground beside him and stays there, clear of the START button:
-    // no levitating over the button he has to press
+    // she runs to the ground beside the button, clear of it so he can always press it,
+    // then really hops: up off the ground and back down, feet leading
     guideEl.classList.remove('on-btn');
     introEl.classList.remove('make-room');
-    place(guideEl, 84, yPx(80), 900, 'ease-in-out');
+    var bb2 = startBtn ? boxOf(startBtn) : null;
+    var gx2 = bb2 ? Math.max(8, Math.round(bb2.l - 78)) : 24;
+    place(guideEl, gx2, yPx(80), 900, 'ease-in-out');
     AUD.walk(true);
     later(920, function () {
         guideArt.classList.remove('run');
         AUD.walk(false);
+        hopGuide(2);
     });
 });
+
+/* a real hop: the sprite rises about 30px off the ground line and comes back down,
+   twice, pivoting on its feet. The wrapper never moves, so the ground line holds. */
+function hopGuide(times) {
+    var art = guideArt;
+    art.style.transformOrigin = '50% 100%';
+    art.style.transition = 'transform .3s cubic-bezier(.3,.8,.4,1)';
+    var k = 0;
+    (function step() {
+        if (k >= times * 2) { art.style.transform = 'translateY(0)'; return; }
+        k++;
+        art.style.transform = k % 2 ? 'translateY(-30px)' : 'translateY(0)';
+        if (k === 1) AUD.pop();
+        setTimeout(step, k % 2 ? 300 : 240);
+    })();
+}
 
 // 4. he walks in from the side edge, then hops up beside her
 later(5900, function () {
