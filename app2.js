@@ -909,7 +909,18 @@ var LINES = [
     L('  l.bloom();', function () { tween(S, 'grow', 0.90, 1.6); }),
     L('}'),
     L(''),
-    L('bouquet.babys_breath();', function () { tween(S, 'grow', 1.0, 1.8); }),
+    L('bouquet.babys_breath();', function () {
+        tween(S, 'grow', 1.0, 1.8);
+        // his line, then she reacts to it growing, then he answers her: each one waits to be read
+        AUD.voice('him');
+        sayRight('All of this grew for you.', 196, yPx(54), 0).then(function () {
+            AUD.voice('her');
+            return say('no way. seriously?', 54, yPx(54), 0);
+        }).then(function () {
+            AUD.voice('him');
+            return sayRight('every single one.', 196, yPx(54), 0);
+        });
+    }),
     L(''),
     L('bouquet.petals.fall();', function () { petalsOn = true; }),
     L('')
