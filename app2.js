@@ -2645,7 +2645,7 @@ startEl.addEventListener('click', function () {
         AUD.walk(true);
         storyLater(function () { place(guideEl, 24, yPx(73), 1250, 'ease-out'); }, 60);
         storyLater(function () { guideArt.classList.remove('run'); AUD.walk(false); }, 1330);
-    }, 22500);
+    }, 2600);
 
     storyLater(function () { storyHold = false; if (wiltPending) doWilt(); }, 37800);
 });
