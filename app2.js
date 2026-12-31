@@ -3086,27 +3086,9 @@ function growSecondBouquet() {
 })();
 
 /* ---- dev hook: ?wilt=1 is a playable preview, not a jump ----
-   It lands on the countdown-zero moment and then runs the same story a visitor
-   gets, at the same pace: the code typing, the wilt, the bin, the question, the
-   second bouquet building over its seven seconds, then the closing lines. It
-   answers YES the way she does, after the question has been up long enough to
-   read, so nothing has to be tapped after START to see the end. The plain URL is
-   untouched and still waits for the real countdown. ---- */
-(function () {
-    try {
-        if (!FORCE_WILT) return;
-        // START is his to press: the intro waits, and the whole story runs from there
-        var watch = setInterval(function () {
-            if (saidYes) { clearInterval(watch); return; }
-            if (!askEl.classList.contains('on')) return;
-            clearInterval(watch);
-            setTimeout(function () {
-                if (askEl.classList.contains('on') && !saidYes) shrinkYes();
-            }, 2600);
-        }, 350);
-    } catch (e) {}
-})();
-
+   It lands on the countdown-zero moment and then runs the same story a visitor gets, at
+   the same pace. It does NOT answer the question for him: YES and NO are his to tap, so
+   both endings can be tested. The plain URL is untouched and waits for the real countdown. */
 /* ---- dev hook: ?sheet=bins renders the four bins with the old bouquet inside ---- */
 (function () {
     try {
