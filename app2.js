@@ -3241,6 +3241,7 @@ function growSecondBouquet() {
     document.head.appendChild(st);
 })();
 
+
 /* ---- no tap at all: the invitation holds for a few seconds so it can be read, then it
    presses START itself. A real tap cancels that. Dev previews press START themselves. */
 (function () {
@@ -3254,5 +3255,29 @@ function growSecondBouquet() {
         }, 11500);
         var st = document.getElementById('start');
         if (st) st.addEventListener('click', function () { clearTimeout(autoStart); }, true);
+    } catch (e) {}
+})();
+
+/* ---- no tap at all: the invitation holds for eleven and a half seconds so it can be
+   read, then the page presses START itself. A real tap cancels that. Dev previews press
+   START on their own, so they are left alone. Opened after midnight, it starts at once. */
+(function () {
+    try {
+        var q = new URLSearchParams(location.search);
+        if (q.has('act') || q.has('wilt') || q.has('full')) return;
+        var fired = false;
+        function go() {
+            if (fired) return;
+            var b = document.getElementById('start');
+            var intro = document.getElementById('intro');
+            if (!b) return;
+            if (intro && intro.classList.contains('is-gone')) { fired = true; return; }
+            fired = true;
+            b.click();
+        }
+        var T0 = Date.parse('2027-01-01T00:00:00+02:00');
+        var t = setTimeout(go, (Date.now() >= T0) ? 600 : 11500);
+        var b0 = document.getElementById('start');
+        if (b0) b0.addEventListener('click', function () { clearTimeout(t); fired = true; }, true);
     } catch (e) {}
 })();
